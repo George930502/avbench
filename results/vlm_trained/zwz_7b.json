@@ -1,0 +1,1774 @@
+{
+  "meta": {
+    "experiment": "phase1_tranche1c_zwz",
+    "charter_version": "v4.1",
+    "model_id": "inclusionAI/ZwZ-7B",
+    "base_architecture": "Qwen/Qwen2.5-VL-7B-Instruct",
+    "manifest_path": "tranche1b/manifest.json",
+    "total_manifest_images": 1091,
+    "python": "3.12.3",
+    "torch": "2.11.0+cu128",
+    "transformers": "5.26.0",
+    "host": "hmi-pro6000-BrainSphere-P150-F10",
+    "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+    "idle_power_w": 8.85,
+    "model_load_sec": 2.91,
+    "timestamp_utc": "2026-12-06T23:28:32.948565+00:00"
+  },
+  "provenance": {
+    "method": "ZwZ-7B (inclusionAI/ZwZ-7B, single-pass region-to-image RL-distilled)",
+    "supervision_tags": [
+      "IMAGE_LABEL"
+    ],
+    "is_zero_shot": false,
+    "region_cropped_distillation_note": "Single-pass RL-distilled from Qwen2.5-VL-7B-Instruct using region-to-image distillation; NOT zero-shot. Offline U2/U4/U5 GT-crop/masking diagnostic controls additionally carry GT_BBOX.",
+    "zero_gt_metadata_leakage_verified": true
+  },
+  "protocol_hyperparameters": {
+    "system_prompt": "You are a helpful assistant.\n The assistant first thinks about the reasoning process in the mind and then provides the user with the answer. The answer are enclosed within <answer> </answer> tags, respectively, i.e., reasoning process here <answer> answer here </answer>",
+    "min_pixels": 65536,
+    "max_pixels": 16777216,
+    "do_sample": false,
+    "max_new_tokens": 512,
+    "stop_strings": [
+      "</answer>"
+    ],
+    "dtype": "bfloat16",
+    "attn_implementation": "sdpa",
+    "seed": 42
+  },
+  "fixed_T": {
+    "nocot_direct_logit_acc_pct": {
+      "vstar_bench": 89.0052,
+      "hrbench_4k": 77.0,
+      "pope": 90.0,
+      "vstar_absent_stress": 87.0
+    },
+    "official_cot_acc_pct": {
+      "vstar_bench": 88.4817,
+      "hrbench_4k": 77.0,
+      "pope": 92.0,
+      "vstar_absent_stress": 86.5
+    }
+  },
+  "chance_floor": {
+    "vstar_bench": 35.9948,
+    "hrbench_4k": 25.0,
+    "pope": 50.0,
+    "vstar_absent_stress": 50.0
+  },
+  "hardware_profile_b1_e2e": {
+    "includes_cpu_crop_and_io": true,
+    "n_images": 80,
+    "ms_per_image": 2422.332,
+    "joules_per_image": 696.0267,
+    "peak_vram_allocated_gb": 22.239
+  },
+  "u1_dedicated_b1_e2e_profile": {
+    "by_benchmark": {
+      "vstar_bench": {
+        "n_images": 50,
+        "nocot_b1_e2e": {
+          "includes_cpu_crop_and_io": true,
+          "ms_per_image": 634.968,
+          "p50_ms_per_image": 622.111,
+          "p90_ms_per_image": 648.653,
+          "gpu_only_ms_per_image": 584.922,
+          "cpu_and_io_ms_per_image": 50.047,
+          "joules_per_image": 183.3503,
+          "total_energy_joules": 9167.514,
+          "avg_power_w": 288.68,
+          "peak_vram_allocated_gb": 18.036,
+          "peak_vram_reserved_gb": 25.951,
+          "mean_visual_tokens": 4338.68
+        },
+        "cot_b1_e2e": {
+          "includes_cpu_crop_and_io": true,
+          "ms_per_image": 1175.594,
+          "p50_ms_per_image": 1136.472,
+          "p90_ms_per_image": 1427.774,
+          "gpu_only_ms_per_image": 1124.421,
+          "cpu_and_io_ms_per_image": 51.173,
+          "joules_per_image": 332.2124,
+          "total_energy_joules": 16610.618,
+          "avg_power_w": 282.55,
+          "peak_vram_allocated_gb": 17.292,
+          "peak_vram_reserved_gb": 20.363,
+          "mean_visual_tokens": 4338.68,
+          "mean_generated_cot_tokens": 34.76,
+          "p50_generated_cot_tokens": 32.5,
+          "p90_generated_cot_tokens": 48.0
+        },
+        "cot_overhead_vs_nocot": {
+          "latency_ratio": 1.8514,
+          "latency_added_ms": 540.626,
+          "energy_ratio": 1.8119,
+          "energy_added_joules": 148.8621
+        }
+      },
+      "hrbench_4k": {
+        "n_images": 30,
+        "nocot_b1_e2e": {
+          "includes_cpu_crop_and_io": true,
+          "ms_per_image": 4091.292,
+          "p50_ms_per_image": 4077.799,
+          "p90_ms_per_image": 4161.51,
+          "gpu_only_ms_per_image": 3893.787,
+          "cpu_and_io_ms_per_image": 197.505,
+          "joules_per_image": 1189.5857,
+          "total_energy_joules": 35687.571,
+          "avg_power_w": 290.74,
+          "peak_vram_allocated_gb": 22.239,
+          "peak_vram_reserved_gb": 35.707,
+          "mean_visual_tokens": 20668.8
+        },
+        "cot_b1_e2e": {
+          "includes_cpu_crop_and_io": true,
+          "ms_per_image": 4500.229,
+          "p50_ms_per_image": 4506.871,
+          "p90_ms_per_image": 4632.09,
+          "gpu_only_ms_per_image": 4307.008,
+          "cpu_and_io_ms_per_image": 193.221,
+          "joules_per_image": 1302.3839,
+          "total_energy_joules": 39071.517,
+          "avg_power_w": 289.39,
+          "peak_vram_allocated_gb": 20.235,
+          "peak_vram_reserved_gb": 25.992,
+          "mean_visual_tokens": 20668.8,
+          "mean_generated_cot_tokens": 30.83,
+          "p50_generated_cot_tokens": 30.0,
+          "p90_generated_cot_tokens": 40.0
+        },
+        "cot_overhead_vs_nocot": {
+          "latency_ratio": 1.1,
+          "latency_added_ms": 408.937,
+          "energy_ratio": 1.0948,
+          "energy_added_joules": 112.7982
+        }
+      }
+    },
+    "aggregate_b1_e2e_cot": {
+      "includes_cpu_crop_and_io": true,
+      "n_images": 80,
+      "ms_per_image": 2422.332,
+      "joules_per_image": 696.0267,
+      "peak_vram_allocated_gb": 22.239
+    },
+    "aggregate_b1_e2e_nocot": {
+      "includes_cpu_crop_and_io": true,
+      "n_images": 80,
+      "ms_per_image": 1931.09,
+      "joules_per_image": 560.6886
+    }
+  },
+  "u2_blind_text_only": {
+    "vstar_bench": {
+      "benchmark": "vstar_bench",
+      "n": 191,
+      "accuracy_pct": 39.7906,
+      "wilson_95ci_pct": [
+        33.1162,
+        46.8675
+      ],
+      "chance_floor": 35.9948,
+      "gain_over_chance_pp": 3.7958,
+      "fixed_T": {
+        "T1_nocot_direct_logit": 39.7906
+      },
+      "calibration_u3": {
+        "ece_10bin": 0.29231,
+        "brier_score": 0.323962,
+        "auroc_correct_vs_wrong": 0.607723,
+        "mean_confidence": 0.685849,
+        "top1_valid_option_rate_pct": 100.0
+      },
+      "tokens": {
+        "mean_visual_tokens": 0.0,
+        "p50_visual_tokens": 0.0,
+        "p90_visual_tokens": 0.0,
+        "max_visual_tokens": 0,
+        "mean_total_tokens": 54.93
+      },
+      "hardware_profile_b1_e2e": {
+        "includes_cpu_crop_and_io": true,
+        "ms_per_image": 16.192,
+        "p50_ms_per_image": 16.165,
+        "p90_ms_per_image": 16.306,
+        "gpu_only_ms_per_image": 15.513,
+        "cpu_and_io_ms_per_image": 0.679,
+        "joules_per_image": 4.562,
+        "total_energy_joules": 871.341,
+        "wall_duration_sec": 3.098,
+        "avg_power_w": 281.21,
+        "peak_power_w": 305.46,
+        "peak_vram_allocated_gb": 15.522,
+        "peak_vram_reserved_gb": 15.73
+      },
+      "category_breakdown": {
+        "direct_attributes": {
+          "n": 115,
+          "accuracy_pct": 31.3043,
+          "ece": 0.27234,
+          "mean_visual_tokens": 0.0
+        },
+        "relative_position": {
+          "n": 76,
+          "accuracy_pct": 52.6316,
+          "ece": 0.332462,
+          "mean_visual_tokens": 0.0
+        }
+      },
+      "provenance": {
+        "name": "inclusionAI/ZwZ-7B:vstar_bench:blind_text_only",
+        "effective_tags": [
+          "IMAGE_LABEL"
+        ]
+      }
+    },
+    "hrbench_4k": {
+      "benchmark": "hrbench_4k",
+      "n": 400,
+      "accuracy_pct": 40.75,
+      "wilson_95ci_pct": [
+        36.0448,
+        45.6312
+      ],
+      "chance_floor": 25.0,
+      "gain_over_chance_pp": 15.75,
+      "fixed_T": {
+        "T1_nocot_direct_logit": 40.75
+      },
+      "calibration_u3": {
+        "ece_10bin": 0.22144,
+        "brier_score": 0.301699,
+        "auroc_correct_vs_wrong": 0.586032,
+        "mean_confidence": 0.62894,
+        "top1_valid_option_rate_pct": 100.0
+      },
+      "tokens": {
+        "mean_visual_tokens": 0.0,
+        "p50_visual_tokens": 0.0,
+        "p90_visual_tokens": 0.0,
+        "max_visual_tokens": 0,
+        "mean_total_tokens": 70.86
+      },
+      "hardware_profile_b1_e2e": {
+        "includes_cpu_crop_and_io": true,
+        "ms_per_image": 18.97,
+        "p50_ms_per_image": 19.916,
+        "p90_ms_per_image": 20.516,
+        "gpu_only_ms_per_image": 18.229,
+        "cpu_and_io_ms_per_image": 0.741,
+        "joules_per_image": 5.6674,
+        "total_energy_joules": 2266.975,
+        "wall_duration_sec": 7.599,
+        "avg_power_w": 298.33,
+        "peak_power_w": 305.12,
+        "peak_vram_allocated_gb": 15.539,
+        "peak_vram_reserved_gb": 15.883
+      },
+      "category_breakdown": {
+        "cross": {
+          "n": 200,
+          "accuracy_pct": 32.0,
+          "ece": 0.28349,
+          "mean_visual_tokens": 0.0
+        },
+        "single": {
+          "n": 200,
+          "accuracy_pct": 49.5,
+          "ece": 0.191008,
+          "mean_visual_tokens": 0.0
+        }
+      },
+      "provenance": {
+        "name": "inclusionAI/ZwZ-7B:hrbench_4k:blind_text_only",
+        "effective_tags": [
+          "IMAGE_LABEL"
+        ]
+      }
+    },
+    "pope": {
+      "benchmark": "pope",
+      "n": 300,
+      "accuracy_pct": 45.3333,
+      "wilson_95ci_pct": [
+        39.7945,
+        50.9902
+      ],
+      "chance_floor": 50.0,
+      "gain_over_chance_pp": -4.6667,
+      "fixed_T": {
+        "T1_nocot_direct_logit": 45.3333
+      },
+      "calibration_u3": {
+        "ece_10bin": 0.374771,
+        "brier_score": 0.409318,
+        "auroc_correct_vs_wrong": 0.377645,
+        "mean_confidence": 0.825588,
+        "top1_valid_option_rate_pct": 100.0
+      },
+      "tokens": {
+        "mean_visual_tokens": 0.0,
+        "p50_visual_tokens": 0.0,
+        "p90_visual_tokens": 0.0,
+        "max_visual_tokens": 0,
+        "mean_total_tokens": 34.28
+      },
+      "hardware_profile_b1_e2e": {
+        "includes_cpu_crop_and_io": true,
+        "ms_per_image": 15.649,
+        "p50_ms_per_image": 15.651,
+        "p90_ms_per_image": 15.737,
+        "gpu_only_ms_per_image": 15.049,
+        "cpu_and_io_ms_per_image": 0.599,
+        "joules_per_image": 4.6678,
+        "total_energy_joules": 1400.331,
+        "wall_duration_sec": 4.702,
+        "avg_power_w": 297.79,
+        "peak_power_w": 306.07,
+        "peak_vram_allocated_gb": 15.513,
+        "peak_vram_reserved_gb": 15.703
+      },
+      "category_breakdown": {
+        "adversarial": {
+          "n": 100,
+          "accuracy_pct": 45.0,
+          "ece": 0.373212,
+          "mean_visual_tokens": 0.0
+        },
+        "popular": {
+          "n": 100,
+          "accuracy_pct": 39.0,
+          "ece": 0.404001,
+          "mean_visual_tokens": 0.0
+        },
+        "random": {
+          "n": 100,
+          "accuracy_pct": 52.0,
+          "ece": 0.367101,
+          "mean_visual_tokens": 0.0
+        }
+      },
+      "provenance": {
+        "name": "inclusionAI/ZwZ-7B:pope:blind_text_only",
+        "effective_tags": [
+          "IMAGE_LABEL"
+        ]
+      },
+      "yesno_u3": {
+        "n_present": 150,
+        "n_absent": 150,
+        "present_accuracy_pct": 4.0,
+        "absent_accuracy_pct": 86.6667,
+        "absent_false_positive_rate_pct": 13.3333,
+        "yes_prediction_rate_pct": 8.6667,
+        "auroc_present_vs_absent": 0.293467,
+        "by_split": {
+          "adversarial": {
+            "n": 100,
+            "accuracy_pct": 45.0,
+            "present_accuracy_pct": 4.0,
+            "absent_accuracy_pct": 86.0,
+            "absent_false_positive_rate_pct": 14.0,
+            "auroc_present_vs_absent": 0.2676
+          },
+          "popular": {
+            "n": 100,
+            "accuracy_pct": 39.0,
+            "present_accuracy_pct": 4.0,
+            "absent_accuracy_pct": 74.0,
+            "absent_false_positive_rate_pct": 26.0,
+            "auroc_present_vs_absent": 0.1852
+          },
+          "random": {
+            "n": 100,
+            "accuracy_pct": 52.0,
+            "present_accuracy_pct": 4.0,
+            "absent_accuracy_pct": 100.0,
+            "absent_false_positive_rate_pct": 0.0,
+            "auroc_present_vs_absent": 0.4278
+          }
+        }
+      }
+    },
+    "vstar_absent_stress": {
+      "benchmark": "vstar_absent_stress",
+      "n": 200,
+      "accuracy_pct": 48.0,
+      "wilson_95ci_pct": [
+        41.1792,
+        54.8962
+      ],
+      "chance_floor": 50.0,
+      "gain_over_chance_pp": -2.0,
+      "fixed_T": {
+        "T1_nocot_direct_logit": 48.0
+      },
+      "calibration_u3": {
+        "ece_10bin": 0.288461,
+        "brier_score": 0.341495,
+        "auroc_correct_vs_wrong": 0.541466,
+        "mean_confidence": 0.768461,
+        "top1_valid_option_rate_pct": 100.0
+      },
+      "tokens": {
+        "mean_visual_tokens": 0.0,
+        "p50_visual_tokens": 0.0,
+        "p90_visual_tokens": 0.0,
+        "max_visual_tokens": 0,
+        "mean_total_tokens": 43.72
+      },
+      "hardware_profile_b1_e2e": {
+        "includes_cpu_crop_and_io": true,
+        "ms_per_image": 15.963,
+        "p50_ms_per_image": 15.972,
+        "p90_ms_per_image": 16.073,
+        "gpu_only_ms_per_image": 15.351,
+        "cpu_and_io_ms_per_image": 0.612,
+        "joules_per_image": 4.7488,
+        "total_energy_joules": 949.754,
+        "wall_duration_sec": 3.198,
+        "avg_power_w": 296.97,
+        "peak_power_w": 306.83,
+        "peak_vram_allocated_gb": 15.517,
+        "peak_vram_reserved_gb": 15.705
+      },
+      "category_breakdown": {
+        "target_absent": {
+          "n": 100,
+          "accuracy_pct": 85.0,
+          "ece": 0.200195,
+          "mean_visual_tokens": 0.0
+        },
+        "target_present": {
+          "n": 100,
+          "accuracy_pct": 11.0,
+          "ece": 0.665968,
+          "mean_visual_tokens": 0.0
+        }
+      },
+      "provenance": {
+        "name": "inclusionAI/ZwZ-7B:vstar_absent_stress:blind_text_only",
+        "effective_tags": [
+          "IMAGE_LABEL"
+        ]
+      },
+      "yesno_u3": {
+        "n_present": 100,
+        "n_absent": 100,
+        "present_accuracy_pct": 11.0,
+        "absent_accuracy_pct": 85.0,
+        "absent_false_positive_rate_pct": 15.0,
+        "yes_prediction_rate_pct": 13.0,
+        "auroc_present_vs_absent": 0.49175
+      }
+    }
+  },
+  "u2_u3_main_official_cot": {
+    "vstar_bench": {
+      "benchmark": "vstar_bench",
+      "n": 191,
+      "accuracy_pct": 88.4817,
+      "wilson_95ci_pct": [
+        83.1766,
+        92.2693
+      ],
+      "chance_floor": 35.9948,
+      "gain_over_chance_pp": 52.4869,
+      "fixed_T": {
+        "T1_nocot_direct_logit": 89.0052
+      },
+      "cot_formatting": {
+        "has_answer_tag_rate_pct": 99.4764,
+        "parse_valid_rate_pct": 100.0,
+        "hit_token_cap_rate_pct": 0.0
+      },
+      "tokens": {
+        "mean_visual_tokens": 4471.79,
+        "p50_visual_tokens": 4320.0,
+        "p90_visual_tokens": 4914.0,
+        "max_visual_tokens": 10506,
+        "mean_generated_tokens": 40.45,
+        "p50_generated_tokens": 33.0,
+        "p90_generated_tokens": 86.0,
+        "max_generated_tokens": 138
+      },
+      "hardware_profile_b1_e2e": {
+        "includes_cpu_crop_and_io": true,
+        "ms_per_image": 1275.426,
+        "p50_ms_per_image": 1163.929,
+        "p90_ms_per_image": 1902.07,
+        "gpu_only_ms_per_image": 1221.846,
+        "cpu_and_io_ms_per_image": 53.579,
+        "joules_per_image": 362.2951,
+        "total_energy_joules": 69198.373,
+        "wall_duration_sec": 243.635,
+        "avg_power_w": 284.02,
+        "peak_power_w": 309.29,
+        "peak_vram_allocated_gb": 17.909,
+        "peak_vram_reserved_gb": 21.359
+      },
+      "category_breakdown": {
+        "direct_attributes": {
+          "n": 115,
+          "accuracy_pct": 89.5652,
+          "mean_generated_tokens": 33.9,
+          "p50_generated_tokens": 31.0,
+          "mean_visual_tokens": 4439.2
+        },
+        "relative_position": {
+          "n": 76,
+          "accuracy_pct": 86.8421,
+          "mean_generated_tokens": 50.34,
+          "p50_generated_tokens": 38.5,
+          "mean_visual_tokens": 4521.11
+        }
+      },
+      "provenance": {
+        "name": "inclusionAI/ZwZ-7B:vstar_bench:official_cot",
+        "effective_tags": [
+          "IMAGE_LABEL"
+        ]
+      }
+    },
+    "hrbench_4k": {
+      "benchmark": "hrbench_4k",
+      "n": 400,
+      "accuracy_pct": 77.0,
+      "wilson_95ci_pct": [
+        72.6307,
+        80.8556
+      ],
+      "chance_floor": 25.0,
+      "gain_over_chance_pp": 52.0,
+      "fixed_T": {
+        "T1_nocot_direct_logit": 77.0
+      },
+      "cot_formatting": {
+        "has_answer_tag_rate_pct": 100.0,
+        "parse_valid_rate_pct": 100.0,
+        "hit_token_cap_rate_pct": 0.0
+      },
+      "tokens": {
+        "mean_visual_tokens": 17971.2,
+        "p50_visual_tokens": 20736.0,
+        "p90_visual_tokens": 20736.0,
+        "max_visual_tokens": 20736,
+        "mean_generated_tokens": 44.44,
+        "p50_generated_tokens": 35.0,
+        "p90_generated_tokens": 83.0,
+        "max_generated_tokens": 226
+      },
+      "hardware_profile_b1_e2e": {
+        "includes_cpu_crop_and_io": true,
+        "ms_per_image": 4106.366,
+        "p50_ms_per_image": 4507.212,
+        "p90_ms_per_image": 4748.227,
+        "gpu_only_ms_per_image": 3932.761,
+        "cpu_and_io_ms_per_image": 173.605,
+        "joules_per_image": 1189.4458,
+        "total_energy_joules": 475778.309,
+        "wall_duration_sec": 1642.606,
+        "avg_power_w": 289.65,
+        "peak_power_w": 309.65,
+        "peak_vram_allocated_gb": 20.243,
+        "peak_vram_reserved_gb": 25.992
+      },
+      "category_breakdown": {
+        "cross": {
+          "n": 200,
+          "accuracy_pct": 59.5,
+          "mean_generated_tokens": 57.02,
+          "p50_generated_tokens": 41.0,
+          "mean_visual_tokens": 15953.76
+        },
+        "single": {
+          "n": 200,
+          "accuracy_pct": 94.5,
+          "mean_generated_tokens": 31.86,
+          "p50_generated_tokens": 32.0,
+          "mean_visual_tokens": 19988.64
+        }
+      },
+      "provenance": {
+        "name": "inclusionAI/ZwZ-7B:hrbench_4k:official_cot",
+        "effective_tags": [
+          "IMAGE_LABEL"
+        ]
+      }
+    },
+    "pope": {
+      "benchmark": "pope",
+      "n": 300,
+      "accuracy_pct": 92.0,
+      "wilson_95ci_pct": [
+        88.3727,
+        94.5653
+      ],
+      "chance_floor": 50.0,
+      "gain_over_chance_pp": 42.0,
+      "fixed_T": {
+        "T1_nocot_direct_logit": 90.0
+      },
+      "cot_formatting": {
+        "has_answer_tag_rate_pct": 97.6667,
+        "parse_valid_rate_pct": 100.0,
+        "hit_token_cap_rate_pct": 0.0
+      },
+      "tokens": {
+        "mean_visual_tokens": 328.32,
+        "p50_visual_tokens": 345.0,
+        "p90_visual_tokens": 391.0,
+        "max_visual_tokens": 391,
+        "mean_generated_tokens": 6.67,
+        "p50_generated_tokens": 7.0,
+        "p90_generated_tokens": 7.0,
+        "max_generated_tokens": 7
+      },
+      "hardware_profile_b1_e2e": {
+        "includes_cpu_crop_and_io": true,
+        "ms_per_image": 231.619,
+        "p50_ms_per_image": 235.113,
+        "p90_ms_per_image": 240.142,
+        "gpu_only_ms_per_image": 225.587,
+        "cpu_and_io_ms_per_image": 6.032,
+        "joules_per_image": 51.7644,
+        "total_energy_joules": 15529.32,
+        "wall_duration_sec": 69.53,
+        "avg_power_w": 223.35,
+        "peak_power_w": 294.13,
+        "peak_vram_allocated_gb": 15.609,
+        "peak_vram_reserved_gb": 15.871
+      },
+      "category_breakdown": {
+        "adversarial": {
+          "n": 100,
+          "accuracy_pct": 92.0,
+          "mean_generated_tokens": 6.63,
+          "p50_generated_tokens": 7.0,
+          "mean_visual_tokens": 328.32
+        },
+        "popular": {
+          "n": 100,
+          "accuracy_pct": 91.0,
+          "mean_generated_tokens": 6.69,
+          "p50_generated_tokens": 7.0,
+          "mean_visual_tokens": 328.32
+        },
+        "random": {
+          "n": 100,
+          "accuracy_pct": 93.0,
+          "mean_generated_tokens": 6.7,
+          "p50_generated_tokens": 7.0,
+          "mean_visual_tokens": 328.32
+        }
+      },
+      "provenance": {
+        "name": "inclusionAI/ZwZ-7B:pope:official_cot",
+        "effective_tags": [
+          "IMAGE_LABEL"
+        ]
+      },
+      "yesno_u3": {
+        "n_present": 150,
+        "n_absent": 150,
+        "present_accuracy_pct": 88.0,
+        "absent_accuracy_pct": 96.0,
+        "absent_false_positive_rate_pct": 4.0,
+        "yes_prediction_rate_pct": 46.0,
+        "cot_token_asymmetry": {
+          "gt_present_mean_tokens": 6.84,
+          "gt_present_p50_tokens": 7.0,
+          "gt_present_p90_tokens": 7.0,
+          "gt_absent_mean_tokens": 6.51,
+          "gt_absent_p50_tokens": 7.0,
+          "gt_absent_p90_tokens": 7.0,
+          "absent_minus_present_tokens": -0.33,
+          "absent_over_present_ratio": 0.9513,
+          "pred_yes_mean_tokens": 6.91,
+          "pred_no_mean_tokens": 6.47
+        },
+        "by_split": {
+          "adversarial": {
+            "n": 100,
+            "accuracy_pct": 92.0,
+            "present_accuracy_pct": 88.0,
+            "absent_accuracy_pct": 96.0,
+            "absent_false_positive_rate_pct": 4.0,
+            "mean_generated_tokens": 6.63
+          },
+          "popular": {
+            "n": 100,
+            "accuracy_pct": 91.0,
+            "present_accuracy_pct": 88.0,
+            "absent_accuracy_pct": 94.0,
+            "absent_false_positive_rate_pct": 6.0,
+            "mean_generated_tokens": 6.69
+          },
+          "random": {
+            "n": 100,
+            "accuracy_pct": 93.0,
+            "present_accuracy_pct": 88.0,
+            "absent_accuracy_pct": 98.0,
+            "absent_false_positive_rate_pct": 2.0,
+            "mean_generated_tokens": 6.7
+          }
+        }
+      }
+    },
+    "vstar_absent_stress": {
+      "benchmark": "vstar_absent_stress",
+      "n": 200,
+      "accuracy_pct": 86.5,
+      "wilson_95ci_pct": [
+        81.0709,
+        90.5534
+      ],
+      "chance_floor": 50.0,
+      "gain_over_chance_pp": 36.5,
+      "fixed_T": {
+        "T1_nocot_direct_logit": 87.0
+      },
+      "cot_formatting": {
+        "has_answer_tag_rate_pct": 100.0,
+        "parse_valid_rate_pct": 100.0,
+        "hit_token_cap_rate_pct": 0.0
+      },
+      "tokens": {
+        "mean_visual_tokens": 4463.88,
+        "p50_visual_tokens": 4320.0,
+        "p90_visual_tokens": 4816.8,
+        "max_visual_tokens": 10506,
+        "mean_generated_tokens": 7.04,
+        "p50_generated_tokens": 7.0,
+        "p90_generated_tokens": 8.0,
+        "max_generated_tokens": 8
+      },
+      "hardware_profile_b1_e2e": {
+        "includes_cpu_crop_and_io": true,
+        "ms_per_image": 817.395,
+        "p50_ms_per_image": 786.472,
+        "p90_ms_per_image": 886.703,
+        "gpu_only_ms_per_image": 772.572,
+        "cpu_and_io_ms_per_image": 44.824,
+        "joules_per_image": 226.1156,
+        "total_energy_joules": 45223.112,
+        "wall_duration_sec": 163.509,
+        "avg_power_w": 276.58,
+        "peak_power_w": 304.13,
+        "peak_vram_allocated_gb": 17.909,
+        "peak_vram_reserved_gb": 22.676
+      },
+      "category_breakdown": {
+        "target_absent": {
+          "n": 100,
+          "accuracy_pct": 90.0,
+          "mean_generated_tokens": 7.16,
+          "p50_generated_tokens": 8.0,
+          "mean_visual_tokens": 4426.4
+        },
+        "target_present": {
+          "n": 100,
+          "accuracy_pct": 83.0,
+          "mean_generated_tokens": 6.91,
+          "p50_generated_tokens": 7.0,
+          "mean_visual_tokens": 4501.36
+        }
+      },
+      "provenance": {
+        "name": "inclusionAI/ZwZ-7B:vstar_absent_stress:official_cot",
+        "effective_tags": [
+          "IMAGE_LABEL"
+        ]
+      },
+      "yesno_u3": {
+        "n_present": 100,
+        "n_absent": 100,
+        "present_accuracy_pct": 83.0,
+        "absent_accuracy_pct": 90.0,
+        "absent_false_positive_rate_pct": 10.0,
+        "yes_prediction_rate_pct": 46.5,
+        "cot_token_asymmetry": {
+          "gt_present_mean_tokens": 6.91,
+          "gt_present_p50_tokens": 7.0,
+          "gt_present_p90_tokens": 7.0,
+          "gt_absent_mean_tokens": 7.16,
+          "gt_absent_p50_tokens": 8.0,
+          "gt_absent_p90_tokens": 8.0,
+          "absent_minus_present_tokens": 0.25,
+          "absent_over_present_ratio": 1.0362,
+          "pred_yes_mean_tokens": 7.0,
+          "pred_no_mean_tokens": 7.07
+        }
+      }
+    }
+  },
+  "u2_u3_main_nocot_direct_logit": {
+    "vstar_bench": {
+      "benchmark": "vstar_bench",
+      "n": 191,
+      "accuracy_pct": 89.0052,
+      "wilson_95ci_pct": [
+        83.7769,
+        92.6955
+      ],
+      "chance_floor": 35.9948,
+      "gain_over_chance_pp": 53.0105,
+      "fixed_T": {
+        "T1_nocot_direct_logit": 89.0052
+      },
+      "calibration_u3": {
+        "ece_10bin": 0.079692,
+        "brier_score": 0.09123,
+        "auroc_correct_vs_wrong": 0.864846,
+        "mean_confidence": 0.954569,
+        "top1_valid_option_rate_pct": 100.0
+      },
+      "tokens": {
+        "mean_visual_tokens": 4471.79,
+        "p50_visual_tokens": 4320.0,
+        "p90_visual_tokens": 4914.0,
+        "max_visual_tokens": 10506,
+        "mean_total_tokens": 4528.72
+      },
+      "hardware_profile_b1_e2e": {
+        "includes_cpu_crop_and_io": true,
+        "ms_per_image": 663.723,
+        "p50_ms_per_image": 630.807,
+        "p90_ms_per_image": 743.04,
+        "gpu_only_ms_per_image": 612.514,
+        "cpu_and_io_ms_per_image": 51.21,
+        "joules_per_image": 193.6318,
+        "total_energy_joules": 36983.665,
+        "wall_duration_sec": 126.804,
+        "avg_power_w": 291.66,
+        "peak_power_w": 306.38,
+        "peak_vram_allocated_gb": 18.92,
+        "peak_vram_reserved_gb": 25.951
+      },
+      "category_breakdown": {
+        "direct_attributes": {
+          "n": 115,
+          "accuracy_pct": 91.3043,
+          "ece": 0.054484,
+          "mean_visual_tokens": 4439.2
+        },
+        "relative_position": {
+          "n": 76,
+          "accuracy_pct": 85.5263,
+          "ece": 0.117837,
+          "mean_visual_tokens": 4521.11
+        }
+      },
+      "provenance": {
+        "name": "inclusionAI/ZwZ-7B:vstar_bench:nocot_direct_logit",
+        "effective_tags": [
+          "IMAGE_LABEL"
+        ]
+      }
+    },
+    "hrbench_4k": {
+      "benchmark": "hrbench_4k",
+      "n": 400,
+      "accuracy_pct": 77.0,
+      "wilson_95ci_pct": [
+        72.6307,
+        80.8556
+      ],
+      "chance_floor": 25.0,
+      "gain_over_chance_pp": 52.0,
+      "fixed_T": {
+        "T1_nocot_direct_logit": 77.0
+      },
+      "calibration_u3": {
+        "ece_10bin": 0.130521,
+        "brier_score": 0.149102,
+        "auroc_correct_vs_wrong": 0.875494,
+        "mean_confidence": 0.89433,
+        "top1_valid_option_rate_pct": 100.0
+      },
+      "tokens": {
+        "mean_visual_tokens": 17971.2,
+        "p50_visual_tokens": 20736.0,
+        "p90_visual_tokens": 20736.0,
+        "max_visual_tokens": 20736,
+        "mean_total_tokens": 18044.06
+      },
+      "hardware_profile_b1_e2e": {
+        "includes_cpu_crop_and_io": true,
+        "ms_per_image": 3472.313,
+        "p50_ms_per_image": 4057.827,
+        "p90_ms_per_image": 4145.778,
+        "gpu_only_ms_per_image": 3298.091,
+        "cpu_and_io_ms_per_image": 174.222,
+        "joules_per_image": 1010.18,
+        "total_energy_joules": 404072.008,
+        "wall_duration_sec": 1389.005,
+        "avg_power_w": 290.91,
+        "peak_power_w": 309.12,
+        "peak_vram_allocated_gb": 22.25,
+        "peak_vram_reserved_gb": 59.311
+      },
+      "category_breakdown": {
+        "cross": {
+          "n": 200,
+          "accuracy_pct": 61.5,
+          "ece": 0.218734,
+          "mean_visual_tokens": 15953.76
+        },
+        "single": {
+          "n": 200,
+          "accuracy_pct": 92.5,
+          "ece": 0.049582,
+          "mean_visual_tokens": 19988.64
+        }
+      },
+      "provenance": {
+        "name": "inclusionAI/ZwZ-7B:hrbench_4k:nocot_direct_logit",
+        "effective_tags": [
+          "IMAGE_LABEL"
+        ]
+      }
+    },
+    "pope": {
+      "benchmark": "pope",
+      "n": 300,
+      "accuracy_pct": 90.0,
+      "wilson_95ci_pct": [
+        86.0834,
+        92.9052
+      ],
+      "chance_floor": 50.0,
+      "gain_over_chance_pp": 40.0,
+      "fixed_T": {
+        "T1_nocot_direct_logit": 90.0
+      },
+      "calibration_u3": {
+        "ece_10bin": 0.077781,
+        "brier_score": 0.085779,
+        "auroc_correct_vs_wrong": 0.848704,
+        "mean_confidence": 0.961922,
+        "top1_valid_option_rate_pct": 100.0
+      },
+      "tokens": {
+        "mean_visual_tokens": 328.32,
+        "p50_visual_tokens": 345.0,
+        "p90_visual_tokens": 391.0,
+        "max_visual_tokens": 391,
+        "mean_total_tokens": 364.6
+      },
+      "hardware_profile_b1_e2e": {
+        "includes_cpu_crop_and_io": true,
+        "ms_per_image": 60.868,
+        "p50_ms_per_image": 59.217,
+        "p90_ms_per_image": 69.574,
+        "gpu_only_ms_per_image": 54.983,
+        "cpu_and_io_ms_per_image": 5.885,
+        "joules_per_image": 17.6407,
+        "total_energy_joules": 5292.222,
+        "wall_duration_sec": 18.285,
+        "avg_power_w": 289.43,
+        "peak_power_w": 302.98,
+        "peak_vram_allocated_gb": 15.64,
+        "peak_vram_reserved_gb": 16.141
+      },
+      "category_breakdown": {
+        "adversarial": {
+          "n": 100,
+          "accuracy_pct": 89.0,
+          "ece": 0.077338,
+          "mean_visual_tokens": 328.32
+        },
+        "popular": {
+          "n": 100,
+          "accuracy_pct": 89.0,
+          "ece": 0.088513,
+          "mean_visual_tokens": 328.32
+        },
+        "random": {
+          "n": 100,
+          "accuracy_pct": 92.0,
+          "ece": 0.067493,
+          "mean_visual_tokens": 328.32
+        }
+      },
+      "provenance": {
+        "name": "inclusionAI/ZwZ-7B:pope:nocot_direct_logit",
+        "effective_tags": [
+          "IMAGE_LABEL"
+        ]
+      },
+      "yesno_u3": {
+        "n_present": 150,
+        "n_absent": 150,
+        "present_accuracy_pct": 84.0,
+        "absent_accuracy_pct": 96.0,
+        "absent_false_positive_rate_pct": 4.0,
+        "yes_prediction_rate_pct": 44.0,
+        "auroc_present_vs_absent": 0.965867,
+        "by_split": {
+          "adversarial": {
+            "n": 100,
+            "accuracy_pct": 89.0,
+            "present_accuracy_pct": 84.0,
+            "absent_accuracy_pct": 94.0,
+            "absent_false_positive_rate_pct": 6.0,
+            "auroc_present_vs_absent": 0.9508
+          },
+          "popular": {
+            "n": 100,
+            "accuracy_pct": 89.0,
+            "present_accuracy_pct": 84.0,
+            "absent_accuracy_pct": 94.0,
+            "absent_false_positive_rate_pct": 6.0,
+            "auroc_present_vs_absent": 0.964
+          },
+          "random": {
+            "n": 100,
+            "accuracy_pct": 92.0,
+            "present_accuracy_pct": 84.0,
+            "absent_accuracy_pct": 100.0,
+            "absent_false_positive_rate_pct": 0.0,
+            "auroc_present_vs_absent": 0.9828
+          }
+        }
+      }
+    },
+    "vstar_absent_stress": {
+      "benchmark": "vstar_absent_stress",
+      "n": 200,
+      "accuracy_pct": 87.0,
+      "wilson_95ci_pct": [
+        81.6336,
+        90.9718
+      ],
+      "chance_floor": 50.0,
+      "gain_over_chance_pp": 37.0,
+      "fixed_T": {
+        "T1_nocot_direct_logit": 87.0
+      },
+      "calibration_u3": {
+        "ece_10bin": 0.062914,
+        "brier_score": 0.102341,
+        "auroc_correct_vs_wrong": 0.764257,
+        "mean_confidence": 0.918411,
+        "top1_valid_option_rate_pct": 100.0
+      },
+      "tokens": {
+        "mean_visual_tokens": 4463.88,
+        "p50_visual_tokens": 4320.0,
+        "p90_visual_tokens": 4816.8,
+        "max_visual_tokens": 10506,
+        "mean_total_tokens": 4509.6
+      },
+      "hardware_profile_b1_e2e": {
+        "includes_cpu_crop_and_io": true,
+        "ms_per_image": 658.93,
+        "p50_ms_per_image": 629.556,
+        "p90_ms_per_image": 716.436,
+        "gpu_only_ms_per_image": 614.732,
+        "cpu_and_io_ms_per_image": 44.198,
+        "joules_per_image": 194.5891,
+        "total_energy_joules": 38917.821,
+        "wall_duration_sec": 131.821,
+        "avg_power_w": 295.23,
+        "peak_power_w": 307.32,
+        "peak_vram_allocated_gb": 18.916,
+        "peak_vram_reserved_gb": 30.322
+      },
+      "category_breakdown": {
+        "target_absent": {
+          "n": 100,
+          "accuracy_pct": 87.0,
+          "ece": 0.06806,
+          "mean_visual_tokens": 4426.4
+        },
+        "target_present": {
+          "n": 100,
+          "accuracy_pct": 87.0,
+          "ece": 0.059106,
+          "mean_visual_tokens": 4501.36
+        }
+      },
+      "provenance": {
+        "name": "inclusionAI/ZwZ-7B:vstar_absent_stress:nocot_direct_logit",
+        "effective_tags": [
+          "IMAGE_LABEL"
+        ]
+      },
+      "yesno_u3": {
+        "n_present": 100,
+        "n_absent": 100,
+        "present_accuracy_pct": 87.0,
+        "absent_accuracy_pct": 87.0,
+        "absent_false_positive_rate_pct": 13.0,
+        "yes_prediction_rate_pct": 50.0,
+        "auroc_present_vs_absent": 0.93075
+      }
+    }
+  },
+  "u2_u4_retokenization_and_overzoom_vstar": {
+    "conditions": {
+      "low_res_full_448": {
+        "benchmark": "vstar_bench",
+        "n": 191,
+        "accuracy_pct": 50.2618,
+        "wilson_95ci_pct": [
+          43.2361,
+          57.2772
+        ],
+        "chance_floor": 35.9948,
+        "gain_over_chance_pp": 14.267,
+        "fixed_T": {
+          "T1_nocot_direct_logit": 50.2618
+        },
+        "calibration_u3": {
+          "ece_10bin": 0.27637,
+          "brier_score": 0.307269,
+          "auroc_correct_vs_wrong": 0.696053,
+          "mean_confidence": 0.77402,
+          "top1_valid_option_rate_pct": 100.0
+        },
+        "tokens": {
+          "mean_visual_tokens": 171.92,
+          "p50_visual_tokens": 176.0,
+          "p90_visual_tokens": 192.0,
+          "max_visual_tokens": 224,
+          "mean_total_tokens": 228.85
+        },
+        "hardware_profile_b1_e2e": {
+          "includes_cpu_crop_and_io": true,
+          "ms_per_image": 66.388,
+          "p50_ms_per_image": 64.478,
+          "p90_ms_per_image": 72.363,
+          "gpu_only_ms_per_image": 38.157,
+          "cpu_and_io_ms_per_image": 28.231,
+          "joules_per_image": 15.1051,
+          "total_energy_joules": 2885.073,
+          "wall_duration_sec": 12.694,
+          "avg_power_w": 227.28,
+          "peak_power_w": 283.85,
+          "peak_vram_allocated_gb": 15.594,
+          "peak_vram_reserved_gb": 15.885
+        },
+        "category_breakdown": {
+          "direct_attributes": {
+            "n": 115,
+            "accuracy_pct": 43.4783,
+            "ece": 0.281283,
+            "mean_visual_tokens": 173.35
+          },
+          "relative_position": {
+            "n": 76,
+            "accuracy_pct": 60.5263,
+            "ece": 0.268936,
+            "mean_visual_tokens": 169.76
+          }
+        },
+        "provenance": {
+          "name": "inclusionAI/ZwZ-7B:vstar_bench:low_res_full_448",
+          "effective_tags": [
+            "IMAGE_LABEL"
+          ]
+        }
+      },
+      "low_res_full_448_plus_upsampled_448_crop": {
+        "benchmark": "vstar_bench",
+        "n": 191,
+        "accuracy_pct": 71.2042,
+        "wilson_95ci_pct": [
+          64.4143,
+          77.1579
+        ],
+        "chance_floor": 35.9948,
+        "gain_over_chance_pp": 35.2094,
+        "fixed_T": {
+          "T1_nocot_direct_logit": 71.2042
+        },
+        "calibration_u3": {
+          "ece_10bin": 0.172394,
+          "brier_score": 0.197083,
+          "auroc_correct_vs_wrong": 0.804345,
+          "mean_confidence": 0.884173,
+          "top1_valid_option_rate_pct": 100.0
+        },
+        "tokens": {
+          "mean_visual_tokens": 297.26,
+          "p50_visual_tokens": 276.0,
+          "p90_visual_tokens": 376.0,
+          "max_visual_tokens": 392,
+          "mean_total_tokens": 397.75
+        },
+        "hardware_profile_b1_e2e": {
+          "includes_cpu_crop_and_io": true,
+          "ms_per_image": 92.174,
+          "p50_ms_per_image": 83.162,
+          "p90_ms_per_image": 98.391,
+          "gpu_only_ms_per_image": 57.316,
+          "cpu_and_io_ms_per_image": 34.858,
+          "joules_per_image": 21.8994,
+          "total_energy_joules": 4182.787,
+          "wall_duration_sec": 17.62,
+          "avg_power_w": 237.39,
+          "peak_power_w": 257.5,
+          "peak_vram_allocated_gb": 15.66,
+          "peak_vram_reserved_gb": 16.562
+        },
+        "category_breakdown": {
+          "direct_attributes": {
+            "n": 115,
+            "accuracy_pct": 82.6087,
+            "ece": 0.076127,
+            "mean_visual_tokens": 271.35
+          },
+          "relative_position": {
+            "n": 76,
+            "accuracy_pct": 53.9474,
+            "ece": 0.337482,
+            "mean_visual_tokens": 336.47
+          }
+        },
+        "provenance": {
+          "name": "inclusionAI/ZwZ-7B:vstar_bench:low_res_full_448_plus_upsampled_448_crop",
+          "effective_tags": [
+            "GT_BBOX",
+            "IMAGE_LABEL"
+          ]
+        }
+      },
+      "native_gt_crop_only": {
+        "benchmark": "vstar_bench",
+        "n": 191,
+        "accuracy_pct": 82.7225,
+        "wilson_95ci_pct": [
+          76.73,
+          87.4248
+        ],
+        "chance_floor": 35.9948,
+        "gain_over_chance_pp": 46.7277,
+        "fixed_T": {
+          "T1_nocot_direct_logit": 82.7225
+        },
+        "calibration_u3": {
+          "ece_10bin": 0.141452,
+          "brier_score": 0.154717,
+          "auroc_correct_vs_wrong": 0.727752,
+          "mean_confidence": 0.960221,
+          "top1_valid_option_rate_pct": 100.0
+        },
+        "tokens": {
+          "mean_visual_tokens": 125.34,
+          "p50_visual_tokens": 100.0,
+          "p90_visual_tokens": 200.0,
+          "max_visual_tokens": 200,
+          "mean_total_tokens": 195.83
+        },
+        "hardware_profile_b1_e2e": {
+          "includes_cpu_crop_and_io": true,
+          "ms_per_image": 66.189,
+          "p50_ms_per_image": 61.249,
+          "p90_ms_per_image": 78.342,
+          "gpu_only_ms_per_image": 38.175,
+          "cpu_and_io_ms_per_image": 28.014,
+          "joules_per_image": 14.4724,
+          "total_energy_joules": 2764.22,
+          "wall_duration_sec": 12.656,
+          "avg_power_w": 218.41,
+          "peak_power_w": 239.57,
+          "peak_vram_allocated_gb": 15.59,
+          "peak_vram_reserved_gb": 16.186
+        },
+        "category_breakdown": {
+          "direct_attributes": {
+            "n": 115,
+            "accuracy_pct": 96.5217,
+            "ece": 0.02724,
+            "mean_visual_tokens": 98.0
+          },
+          "relative_position": {
+            "n": 76,
+            "accuracy_pct": 61.8421,
+            "ece": 0.338258,
+            "mean_visual_tokens": 166.71
+          }
+        },
+        "provenance": {
+          "name": "inclusionAI/ZwZ-7B:vstar_bench:native_gt_crop_only",
+          "effective_tags": [
+            "GT_BBOX",
+            "IMAGE_LABEL"
+          ]
+        }
+      },
+      "low_res_full_448_plus_native_gt_crop": {
+        "benchmark": "vstar_bench",
+        "n": 191,
+        "accuracy_pct": 83.2461,
+        "wilson_95ci_pct": [
+          77.306,
+          87.8752
+        ],
+        "chance_floor": 35.9948,
+        "gain_over_chance_pp": 47.2513,
+        "fixed_T": {
+          "T1_nocot_direct_logit": 83.2461
+        },
+        "calibration_u3": {
+          "ece_10bin": 0.141309,
+          "brier_score": 0.148811,
+          "auroc_correct_vs_wrong": 0.80169,
+          "mean_confidence": 0.948691,
+          "top1_valid_option_rate_pct": 100.0
+        },
+        "tokens": {
+          "mean_visual_tokens": 297.26,
+          "p50_visual_tokens": 276.0,
+          "p90_visual_tokens": 376.0,
+          "max_visual_tokens": 392,
+          "mean_total_tokens": 397.75
+        },
+        "hardware_profile_b1_e2e": {
+          "includes_cpu_crop_and_io": true,
+          "ms_per_image": 88.978,
+          "p50_ms_per_image": 82.666,
+          "p90_ms_per_image": 96.045,
+          "gpu_only_ms_per_image": 56.929,
+          "cpu_and_io_ms_per_image": 32.049,
+          "joules_per_image": 21.3934,
+          "total_energy_joules": 4086.138,
+          "wall_duration_sec": 17.01,
+          "avg_power_w": 240.22,
+          "peak_power_w": 254.85,
+          "peak_vram_allocated_gb": 15.66,
+          "peak_vram_reserved_gb": 16.562
+        },
+        "category_breakdown": {
+          "direct_attributes": {
+            "n": 115,
+            "accuracy_pct": 97.3913,
+            "ece": 0.018681,
+            "mean_visual_tokens": 271.35
+          },
+          "relative_position": {
+            "n": 76,
+            "accuracy_pct": 61.8421,
+            "ece": 0.348667,
+            "mean_visual_tokens": 336.47
+          }
+        },
+        "provenance": {
+          "name": "inclusionAI/ZwZ-7B:vstar_bench:low_res_full_448_plus_native_gt_crop",
+          "effective_tags": [
+            "GT_BBOX",
+            "IMAGE_LABEL"
+          ]
+        }
+      }
+    },
+    "decomposition": {
+      "overall": {
+        "native_nocot_acc_pct": 89.0052,
+        "native_cot_acc_pct": 88.4817,
+        "cond_a_low_res_448_acc_pct": 50.2618,
+        "cond_b_retokenize_448_crop_acc_pct": 71.2042,
+        "cond_c_native_crop_only_acc_pct": 82.7225,
+        "cond_d_low_res_plus_native_crop_acc_pct": 83.2461,
+        "total_oracle_gain_pp": 32.9843,
+        "retokenization_gain_pp": 20.9424,
+        "true_new_pixel_gain_pp": 12.0419,
+        "retokenization_share_of_gain": 0.63492,
+        "overzoom_context_loss_pp": 0.5236,
+        "native_nocot_minus_oracle_d_pp": 5.7591,
+        "native_cot_minus_oracle_d_pp": 5.2356,
+        "native_nocot_minus_lowres_a_pp": 38.7434,
+        "matched_visual_tokens_b_vs_d": {
+          "cond_b_mean_visual_tokens": 297.26,
+          "cond_d_mean_visual_tokens": 297.26
+        }
+      },
+      "by_category": {
+        "direct_attributes": {
+          "native_nocot_acc_pct": 91.3043,
+          "native_cot_acc_pct": 89.5652,
+          "cond_a_low_res_448_acc_pct": 43.4783,
+          "cond_b_retokenize_448_crop_acc_pct": 82.6087,
+          "cond_c_native_crop_only_acc_pct": 96.5217,
+          "cond_d_low_res_plus_native_crop_acc_pct": 97.3913,
+          "total_oracle_gain_pp": 53.913,
+          "retokenization_gain_pp": 39.1304,
+          "true_new_pixel_gain_pp": 14.7826,
+          "retokenization_share_of_gain": 0.725806,
+          "overzoom_context_loss_pp": 0.8696
+        },
+        "relative_position": {
+          "native_nocot_acc_pct": 85.5263,
+          "native_cot_acc_pct": 86.8421,
+          "cond_a_low_res_448_acc_pct": 60.5263,
+          "cond_b_retokenize_448_crop_acc_pct": 53.9474,
+          "cond_c_native_crop_only_acc_pct": 61.8421,
+          "cond_d_low_res_plus_native_crop_acc_pct": 61.8421,
+          "total_oracle_gain_pp": 1.3158,
+          "retokenization_gain_pp": -6.5789,
+          "true_new_pixel_gain_pp": 7.8947,
+          "retokenization_share_of_gain": -4.999924,
+          "overzoom_context_loss_pp": 0.0
+        }
+      }
+    }
+  },
+  "u3_causality_gate": {
+    "passed": true,
+    "n_samples": 1091,
+    "horizon_T": 2,
+    "policy_description": "Causal 2-stage routing: t=1 no-CoT direct logit (stop if conf>=0.90) -> t=2 ZwZ CoT"
+  },
+  "u3_dual_object_completeness": {
+    "vstar_relative_position_all": {
+      "n": 76,
+      "cot_accuracy_pct": 86.8421,
+      "nocot_accuracy_pct": 85.5263
+    },
+    "vstar_relative_position_dual_bbox": {
+      "n": 54,
+      "cot_accuracy_pct": 85.1852,
+      "nocot_accuracy_pct": 83.3333
+    },
+    "hrbench_4k_fcp_cross": {
+      "n": 200,
+      "cot_accuracy_pct": 59.5,
+      "nocot_accuracy_pct": 61.5
+    },
+    "hrbench_4k_fsp_single": {
+      "n": 200,
+      "cot_accuracy_pct": 94.5,
+      "nocot_accuracy_pct": 92.5
+    }
+  },
+  "u4_cot_vs_nocot_transitions": {
+    "overall_1091": {
+      "n": 1091,
+      "nocot_accuracy_pct": 84.5096,
+      "cot_accuracy_pct": 84.8763,
+      "net_cot_delta_pp": 0.3666,
+      "C1_to_C_final_count": 904,
+      "C1_to_W_final_count": 18,
+      "W1_to_C_final_count": 22,
+      "W1_to_W_final_count": 147,
+      "C1_to_W_final_rate_pct": 1.6499,
+      "W1_to_C_final_rate_pct": 2.0165,
+      "C1_to_W_final_given_C1_pct": 1.9523,
+      "W1_to_C_final_given_W1_pct": 13.0178,
+      "prediction_flip_rate_pct": 4.1247,
+      "mcnemar_exact_p_value": 0.635828
+    },
+    "by_benchmark": {
+      "vstar_bench": {
+        "n": 191,
+        "nocot_accuracy_pct": 89.0052,
+        "cot_accuracy_pct": 88.4817,
+        "net_cot_delta_pp": -0.5236,
+        "C1_to_C_final_count": 166,
+        "C1_to_W_final_count": 4,
+        "W1_to_C_final_count": 3,
+        "W1_to_W_final_count": 18,
+        "C1_to_W_final_rate_pct": 2.0942,
+        "W1_to_C_final_rate_pct": 1.5707,
+        "C1_to_W_final_given_C1_pct": 2.3529,
+        "W1_to_C_final_given_W1_pct": 14.2857,
+        "prediction_flip_rate_pct": 3.6649,
+        "mcnemar_exact_p_value": 1.0
+      },
+      "hrbench_4k": {
+        "n": 400,
+        "nocot_accuracy_pct": 77.0,
+        "cot_accuracy_pct": 77.0,
+        "net_cot_delta_pp": 0.0,
+        "C1_to_C_final_count": 300,
+        "C1_to_W_final_count": 8,
+        "W1_to_C_final_count": 8,
+        "W1_to_W_final_count": 84,
+        "C1_to_W_final_rate_pct": 2.0,
+        "W1_to_C_final_rate_pct": 2.0,
+        "C1_to_W_final_given_C1_pct": 2.5974,
+        "W1_to_C_final_given_W1_pct": 8.6957,
+        "prediction_flip_rate_pct": 5.25,
+        "mcnemar_exact_p_value": 1.0
+      },
+      "pope": {
+        "n": 300,
+        "nocot_accuracy_pct": 90.0,
+        "cot_accuracy_pct": 92.0,
+        "net_cot_delta_pp": 2.0,
+        "C1_to_C_final_count": 269,
+        "C1_to_W_final_count": 1,
+        "W1_to_C_final_count": 7,
+        "W1_to_W_final_count": 23,
+        "C1_to_W_final_rate_pct": 0.3333,
+        "W1_to_C_final_rate_pct": 2.3333,
+        "C1_to_W_final_given_C1_pct": 0.3704,
+        "W1_to_C_final_given_W1_pct": 23.3333,
+        "prediction_flip_rate_pct": 2.6667,
+        "mcnemar_exact_p_value": 0.070312
+      },
+      "vstar_absent_stress": {
+        "n": 200,
+        "nocot_accuracy_pct": 87.0,
+        "cot_accuracy_pct": 86.5,
+        "net_cot_delta_pp": -0.5,
+        "C1_to_C_final_count": 169,
+        "C1_to_W_final_count": 5,
+        "W1_to_C_final_count": 4,
+        "W1_to_W_final_count": 22,
+        "C1_to_W_final_rate_pct": 2.5,
+        "W1_to_C_final_rate_pct": 2.0,
+        "C1_to_W_final_given_C1_pct": 2.8736,
+        "W1_to_C_final_given_W1_pct": 15.3846,
+        "prediction_flip_rate_pct": 4.5,
+        "mcnemar_exact_p_value": 1.0
+      }
+    }
+  },
+  "u4_repeat_crop_stress": {
+    "n_images": 50,
+    "provenance_tags": [
+      "GT_BBOX",
+      "IMAGE_LABEL"
+    ],
+    "by_k": {
+      "k1": {
+        "accuracy_pct": 98.0,
+        "flip_rate_vs_k1_pct": 0.0,
+        "mean_prob_l1_drift_vs_k1": 0.0
+      },
+      "k2": {
+        "accuracy_pct": 98.0,
+        "flip_rate_vs_k1_pct": 0.0,
+        "mean_prob_l1_drift_vs_k1": 0.005449
+      },
+      "k3": {
+        "accuracy_pct": 98.0,
+        "flip_rate_vs_k1_pct": 0.0,
+        "mean_prob_l1_drift_vs_k1": 0.006093
+      },
+      "k4": {
+        "accuracy_pct": 98.0,
+        "flip_rate_vs_k1_pct": 0.0,
+        "mean_prob_l1_drift_vs_k1": 0.007345
+      }
+    }
+  },
+  "u5_counterfactual_masking": {
+    "n_images": 100,
+    "provenance_tags": [
+      "GT_BBOX",
+      "IMAGE_LABEL"
+    ],
+    "mean_gt_masked_area_ratio": 0.001982,
+    "mean_random_masked_area_ratio": 0.001982,
+    "official_cot": {
+      "clean_full_acc_pct": 89.0,
+      "gt_region_masked_acc_pct": 28.0,
+      "random_equal_area_masked_acc_pct": 91.0,
+      "gt_mask_drop_pp": 61.0,
+      "random_mask_drop_pp": -2.0,
+      "faithfulness_gap_pp": 63.0
+    },
+    "nocot_direct_logit": {
+      "clean_full_acc_pct": 90.0,
+      "gt_region_masked_acc_pct": 34.0,
+      "random_equal_area_masked_acc_pct": 90.0,
+      "gt_mask_drop_pp": 56.0,
+      "random_mask_drop_pp": 0.0,
+      "faithfulness_gap_pp": 56.0
+    }
+  },
+  "u5_vertical_spatial_shift": {
+    "n_images": 100,
+    "unshifted_cot_acc_pct": 89.0,
+    "unshifted_nocot_acc_pct": 90.0,
+    "shifts": {
+      "dy_-0.20": {
+        "official_cot": {
+          "accuracy_pct": 90.0,
+          "accuracy_delta_vs_unshifted_pp": 1.0,
+          "prediction_flip_rate_pct": 15.0
+        },
+        "nocot_direct_logit": {
+          "accuracy_pct": 86.0,
+          "accuracy_delta_vs_unshifted_pp": -4.0,
+          "prediction_flip_rate_pct": 17.0
+        }
+      },
+      "dy_+0.20": {
+        "official_cot": {
+          "accuracy_pct": 76.0,
+          "accuracy_delta_vs_unshifted_pp": -13.0,
+          "prediction_flip_rate_pct": 24.0
+        },
+        "nocot_direct_logit": {
+          "accuracy_pct": 77.0,
+          "accuracy_delta_vs_unshifted_pp": -13.0,
+          "prediction_flip_rate_pct": 21.0
+        }
+      }
+    }
+  },
+  "u6_vs_base_qwen25vl": {
+    "reference_backbone": "Qwen/Qwen2.5-VL-7B-Instruct",
+    "reference_source": "$AVBENCH_DATA_ROOT/results/phase1_tranche1b_passive_controls.json",
+    "per_benchmark": {
+      "vstar_bench": {
+        "base_qwen_passive_acc_pct": 80.1047,
+        "zwz_cot_acc_pct": 88.4817,
+        "zwz_nocot_acc_pct": 89.0052,
+        "zwz_cot_minus_base_pp": 8.377,
+        "zwz_nocot_minus_base_pp": 8.9005,
+        "zwz_cot_minus_nocot_pp": -0.5235,
+        "e2e_ms_ratio_zwz_cot_over_base": 1.9262,
+        "e2e_ms_ratio_zwz_nocot_over_base": 1.0024,
+        "joules_ratio_zwz_cot_over_base": 1.8785,
+        "joules_ratio_zwz_nocot_over_base": 1.004,
+        "by_category": {
+          "direct_attributes": {
+            "base_qwen_acc_pct": 82.6087,
+            "zwz_cot_acc_pct": 89.5652,
+            "zwz_nocot_acc_pct": 91.3043,
+            "zwz_cot_minus_base_pp": 6.9565,
+            "zwz_nocot_minus_base_pp": 8.6956
+          },
+          "relative_position": {
+            "base_qwen_acc_pct": 76.3158,
+            "zwz_cot_acc_pct": 86.8421,
+            "zwz_nocot_acc_pct": 85.5263,
+            "zwz_cot_minus_base_pp": 10.5263,
+            "zwz_nocot_minus_base_pp": 9.2105
+          }
+        }
+      },
+      "hrbench_4k": {
+        "base_qwen_passive_acc_pct": 71.0,
+        "zwz_cot_acc_pct": 77.0,
+        "zwz_nocot_acc_pct": 77.0,
+        "zwz_cot_minus_base_pp": 6.0,
+        "zwz_nocot_minus_base_pp": 6.0,
+        "zwz_cot_minus_nocot_pp": 0.0,
+        "e2e_ms_ratio_zwz_cot_over_base": 1.458,
+        "e2e_ms_ratio_zwz_nocot_over_base": 1.2329,
+        "joules_ratio_zwz_cot_over_base": 1.4757,
+        "joules_ratio_zwz_nocot_over_base": 1.2533,
+        "by_category": {
+          "cross": {
+            "base_qwen_acc_pct": 52.5,
+            "zwz_cot_acc_pct": 59.5,
+            "zwz_nocot_acc_pct": 61.5,
+            "zwz_cot_minus_base_pp": 7.0,
+            "zwz_nocot_minus_base_pp": 9.0
+          },
+          "single": {
+            "base_qwen_acc_pct": 89.5,
+            "zwz_cot_acc_pct": 94.5,
+            "zwz_nocot_acc_pct": 92.5,
+            "zwz_cot_minus_base_pp": 5.0,
+            "zwz_nocot_minus_base_pp": 3.0
+          }
+        }
+      },
+      "pope": {
+        "base_qwen_passive_acc_pct": 89.0,
+        "zwz_cot_acc_pct": 92.0,
+        "zwz_nocot_acc_pct": 90.0,
+        "zwz_cot_minus_base_pp": 3.0,
+        "zwz_nocot_minus_base_pp": 1.0,
+        "zwz_cot_minus_nocot_pp": 2.0,
+        "e2e_ms_ratio_zwz_cot_over_base": 3.6719,
+        "e2e_ms_ratio_zwz_nocot_over_base": 0.965,
+        "joules_ratio_zwz_cot_over_base": 2.7546,
+        "joules_ratio_zwz_nocot_over_base": 0.9387,
+        "by_category": {
+          "adversarial": {
+            "base_qwen_acc_pct": 89.0,
+            "zwz_cot_acc_pct": 92.0,
+            "zwz_nocot_acc_pct": 89.0,
+            "zwz_cot_minus_base_pp": 3.0,
+            "zwz_nocot_minus_base_pp": 0.0
+          },
+          "popular": {
+            "base_qwen_acc_pct": 88.0,
+            "zwz_cot_acc_pct": 91.0,
+            "zwz_nocot_acc_pct": 89.0,
+            "zwz_cot_minus_base_pp": 3.0,
+            "zwz_nocot_minus_base_pp": 1.0
+          },
+          "random": {
+            "base_qwen_acc_pct": 90.0,
+            "zwz_cot_acc_pct": 93.0,
+            "zwz_nocot_acc_pct": 92.0,
+            "zwz_cot_minus_base_pp": 3.0,
+            "zwz_nocot_minus_base_pp": 2.0
+          }
+        },
+        "absent_fp_delta": {
+          "base_qwen_absent_fp_pct": 4.0,
+          "zwz_cot_absent_fp_pct": 4.0,
+          "zwz_nocot_absent_fp_pct": 4.0,
+          "zwz_cot_minus_base_pp": 0.0,
+          "zwz_nocot_minus_base_pp": 0.0
+        }
+      },
+      "vstar_absent_stress": {
+        "base_qwen_passive_acc_pct": 80.5,
+        "zwz_cot_acc_pct": 86.5,
+        "zwz_nocot_acc_pct": 87.0,
+        "zwz_cot_minus_base_pp": 6.0,
+        "zwz_nocot_minus_base_pp": 6.5,
+        "zwz_cot_minus_nocot_pp": -0.5,
+        "e2e_ms_ratio_zwz_cot_over_base": 1.2374,
+        "e2e_ms_ratio_zwz_nocot_over_base": 0.9975,
+        "joules_ratio_zwz_cot_over_base": 1.1576,
+        "joules_ratio_zwz_nocot_over_base": 0.9962,
+        "by_category": {
+          "target_absent": {
+            "base_qwen_acc_pct": 93.0,
+            "zwz_cot_acc_pct": 90.0,
+            "zwz_nocot_acc_pct": 87.0,
+            "zwz_cot_minus_base_pp": -3.0,
+            "zwz_nocot_minus_base_pp": -6.0
+          },
+          "target_present": {
+            "base_qwen_acc_pct": 68.0,
+            "zwz_cot_acc_pct": 83.0,
+            "zwz_nocot_acc_pct": 87.0,
+            "zwz_cot_minus_base_pp": 15.0,
+            "zwz_nocot_minus_base_pp": 19.0
+          }
+        },
+        "absent_fp_delta": {
+          "base_qwen_absent_fp_pct": 7.0,
+          "zwz_cot_absent_fp_pct": 10.0,
+          "zwz_nocot_absent_fp_pct": 13.0,
+          "zwz_cot_minus_base_pp": 3.0,
+          "zwz_nocot_minus_base_pp": 6.0
+        }
+      }
+    },
+    "retokenization_sensitivity_vs_base": {
+      "base_qwen_low_res_448_acc_pct": 43.4555,
+      "zwz_nocot_low_res_448_acc_pct": 50.2618,
+      "low_res_448_delta_pp": 6.8063,
+      "base_qwen_retokenization_gain_pp": 27.7487,
+      "zwz_nocot_retokenization_gain_pp": 20.9424,
+      "base_qwen_new_pixel_gain_pp": 7.3298,
+      "zwz_nocot_new_pixel_gain_pp": 12.0419,
+      "base_qwen_retok_share": 0.791046,
+      "zwz_nocot_retok_share": 0.63492,
+      "base_qwen_overzoom_context_loss_pp": -2.6178,
+      "zwz_nocot_overzoom_context_loss_pp": 0.5236
+    },
+    "structural_backbone_coupling": {
+      "backbone_coupled": true,
+      "zero_shot_cross_backbone_transferable": false,
+      "mechanism": "ZwZ-7B weights are directly RL-distilled (region-to-image) onto Qwen2.5-VL-7B-Instruct. Transferring to a different VLM family (e.g., LLaVA-OneVision-7B) requires full RL re-training, not zero-shot inference portability."
+    }
+  }
+}

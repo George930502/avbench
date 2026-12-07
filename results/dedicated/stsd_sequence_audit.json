@@ -1,0 +1,264 @@
+{
+  "meta": {
+    "device": "cpu_only_CUDA_VISIBLE_DEVICES_empty",
+    "purpose": "Phase 1 Pre-Flight Readiness"
+  },
+  "github_repos": [
+    {
+      "repo": "penghao-wu/vstar",
+      "http_status": 200,
+      "stars": 716,
+      "pushed_at": "2024-01-07T09:39:37Z"
+    },
+    {
+      "repo": "Visual-Agent/DeepEyes",
+      "http_status": 200,
+      "stars": 1301,
+      "pushed_at": "2025-11-20T11:57:10Z"
+    },
+    {
+      "repo": "saccharomycetes/mllms_know",
+      "http_status": 200,
+      "stars": 399,
+      "pushed_at": "2025-04-20T22:52:55Z"
+    },
+    {
+      "repo": "om-ai-lab/ZoomEye",
+      "http_status": 200,
+      "stars": 96,
+      "pushed_at": "2026-11-01T09:33:13Z"
+    },
+    {
+      "repo": "PKU-ICST-MIPL/DyFo_CVPR2025",
+      "http_status": 200,
+      "stars": 121,
+      "pushed_at": "2025-08-14T06:21:29Z"
+    },
+    {
+      "repo": "blackfeather-wang/GFNet-Pytorch",
+      "http_status": 200,
+      "stars": 188,
+      "pushed_at": "2023-08-27T07:04:24Z"
+    },
+    {
+      "repo": "LeapLabTHU/AdaptiveNN",
+      "http_status": 200,
+      "stars": 162,
+      "pushed_at": "2026-05-27T14:20:53Z"
+    },
+    {
+      "repo": "nmjfry/active-vision-transformers",
+      "http_status": 200,
+      "stars": 122,
+      "pushed_at": "2026-12-04T11:13:36Z"
+    },
+    {
+      "repo": "inclusionAI/Zooming-without-Zooming",
+      "http_status": 200,
+      "stars": 201,
+      "pushed_at": "2026-10-29T15:46:01Z"
+    },
+    {
+      "repo": "VisionOPD/Vision-OPD",
+      "http_status": 200,
+      "stars": 359,
+      "pushed_at": "2026-12-05T06:34:27Z"
+    }
+  ],
+  "hf_models": [
+    {
+      "hf_id": "craigwu/seal_vqa_7b",
+      "http_status": 200,
+      "gated": false,
+      "num_files": 11,
+      "total_gb_decimal": 14.278,
+      "total_gib_binary": 13.298
+    },
+    {
+      "hf_id": "craigwu/seal_vsm_7b",
+      "http_status": 200,
+      "gated": false,
+      "num_files": 10,
+      "total_gb_decimal": 14.006,
+      "total_gib_binary": 13.044
+    },
+    {
+      "hf_id": "ChenShawn/DeepEyes-7B",
+      "http_status": 200,
+      "gated": false,
+      "num_files": 17,
+      "total_gb_decimal": 16.6,
+      "total_gib_binary": 15.46
+    },
+    {
+      "hf_id": "Small-ML/aViT",
+      "http_status": 200,
+      "gated": false,
+      "num_files": 14,
+      "total_gb_decimal": 7.883,
+      "total_gib_binary": 7.342
+    },
+    {
+      "hf_id": "Qwen/Qwen2.5-VL-7B-Instruct",
+      "http_status": 200,
+      "gated": false,
+      "num_files": 16,
+      "total_gb_decimal": 16.596,
+      "total_gib_binary": 15.456
+    },
+    {
+      "hf_id": "facebook/dinov2-with-registers-base",
+      "http_status": 200,
+      "gated": false,
+      "num_files": 5,
+      "total_gb_decimal": 0.346,
+      "total_gib_binary": 0.323
+    }
+  ],
+  "remote_env": {
+    "python": "3.12.3",
+    "torch": "2.11.0+cu128",
+    "torch_cuda_version": "12.8",
+    "transformers": "5.26.0",
+    "timm": "NOT_INSTALLED",
+    "accelerate": "NOT_INSTALLED",
+    "vllm": "NOT_INSTALLED",
+    "qwen_vl_utils": "NOT_INSTALLED",
+    "einops": "NOT_INSTALLED",
+    "scipy": "1.18.1",
+    "sklearn": "NOT_INSTALLED",
+    "PIL": "13.0.0",
+    "df_active_vision_exp": "/dev/nvme0n1p2  937G   85G  805G  10% /",
+    "du_active_vision_exp": "14G\t$AVBENCH_DATA_ROOT"
+  },
+  "stsd_audit": {
+    "sample_filenames": {
+      "Set1_train": [
+        "1277381655Image000022.jpg",
+        "1277381680Image000009.jpg",
+        "1277381708Image000002.jpg",
+        "1277381708Image000012.jpg",
+        "1277381750Image000014.jpg"
+      ],
+      "Set1_cal": [
+        "1277381624Image000017.jpg",
+        "1277381680Image000004.jpg",
+        "1277381708Image000007.jpg",
+        "1277381708Image000017.jpg",
+        "1277381750Image000004.jpg"
+      ],
+      "Set2": [
+        "1277104195Image000008.jpg",
+        "1277104195Image000013.jpg",
+        "1277104195Image000018.jpg",
+        "1277104195Image000023.jpg",
+        "1277104195Image000028.jpg"
+      ]
+    },
+    "sequences_per_split": {
+      "Set1_train": {
+        "n_frames": 504,
+        "n_distinct_sequences": 202,
+        "top_sequences": {
+          "root:1277391703": 11,
+          "root:1277387882": 10,
+          "root:1277391485": 9,
+          "root:1277391617": 9,
+          "root:1277384568": 8,
+          "root:1277391792": 8,
+          "root:1277391816": 8,
+          "root:1277386215": 7,
+          "root:1277387088": 7,
+          "root:1277391651": 7
+        }
+      },
+      "Set1_cal": {
+        "n_frames": 126,
+        "n_distinct_sequences": 100,
+        "top_sequences": {
+          "root:1277382333": 4,
+          "root:1277384393": 3,
+          "root:1277387680": 3,
+          "root:1277391635": 3,
+          "root:1277391703": 3,
+          "root:1277391816": 3,
+          "root:1277381708": 2,
+          "root:1277382434": 2,
+          "root:1277383267": 2,
+          "root:1277384348": 2
+        }
+      },
+      "Set2": {
+        "n_frames": 566,
+        "n_distinct_sequences": 151,
+        "top_sequences": {
+          "root:1277108194": 15,
+          "root:1277104432": 12,
+          "root:1277107280": 10,
+          "root:1277104807": 9,
+          "root:1277105103": 9,
+          "root:1277106424": 9,
+          "root:1277108163": 9,
+          "root:1277105397": 8,
+          "root:1277105697": 8,
+          "root:1277105720": 8
+        }
+      }
+    },
+    "temporal_adjacency": {
+      "Set1_cal_vs_Set1_train": {
+        "n_cal": 126,
+        "n_shared_sequences": 88,
+        "pct_cal_in_shared_seq": 89.68,
+        "pct_cal_within_1_frame": 0.0,
+        "pct_cal_within_5_frames": 61.11,
+        "pct_cal_within_20_frames": 82.54,
+        "median_frame_gap_to_nearest_train": 5.0
+      }
+    },
+    "bbox_geometry": {
+      "Set1_all": {
+        "n_boxes": 378,
+        "y_center": {
+          "mean": 0.7025,
+          "std": 0.0832,
+          "p10": 0.5927,
+          "median": 0.7123,
+          "p90": 0.8011
+        },
+        "x_center": {
+          "mean": 0.5305,
+          "std": 0.2202,
+          "p10": 0.1903,
+          "median": 0.5295,
+          "p90": 0.8169
+        },
+        "area_pct": {
+          "median": 0.1335,
+          "mean": 0.2513
+        }
+      },
+      "Set2": {
+        "n_boxes": 296,
+        "y_center": {
+          "mean": 0.4107,
+          "std": 0.0681,
+          "p10": 0.325,
+          "median": 0.4173,
+          "p90": 0.4746
+        },
+        "x_center": {
+          "mean": 0.4583,
+          "std": 0.1837,
+          "p10": 0.2862,
+          "median": 0.4068,
+          "p90": 0.7503
+        },
+        "area_pct": {
+          "median": 0.1234,
+          "mean": 0.2515
+        }
+      }
+    }
+  }
+}

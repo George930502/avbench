@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+title: "avbench: Six-Axis Forensic Benchmark and Active-Vision Evaluation Harness"
+message: "If you use avbench, the six-axis (U1-U6) forensic evaluation protocol, or the Phase 1 cross-paradigm audit results in your research, please cite this repository."
+type: software
+version: "0.1.0"
+date-released: "2026-12-07"
+license: MIT
+repository-code: "https://github.com/George930502/avbench"
+url: "https://github.com/George930502/avbench"
+authors:
+  - name: "Active-Vision Forensic Benchmark Contributors"
+keywords:
+  - active-vision
+  - visual-search
+  - vision-language-models
+  - benchmark
+  - forensic-evaluation
+  - foveated-vision
+  - high-resolution-vlm
+  - reproducibility
+abstract: >-
+  avbench is a scientifically neutral, six-axis (U1-U6) forensic benchmark and
+  reusable evaluation harness for active vision across four paradigms:
+  dedicated active-vision backbones, native high-resolution passive VLMs,
+  training-free active-search VLMs, and trained/RL/distilled active-vision VLMs.
+  It enforces automated scientific invariants (strict causality, zero-leakage
+  supervision provenance, proper calibration, and non-null completeness)
+  alongside end-to-end B=1 latency/energy profiling.

@@ -1,0 +1,1849 @@
+{
+  "meta": {
+    "experiment": "phase1_tranche1b_vlm_passive_controls",
+    "charter_version": "v4.1",
+    "manifest_path": "tranche1b/manifest.json",
+    "python": "3.12.3",
+    "torch": "2.11.0+cu128",
+    "transformers": "5.26.0",
+    "host": "hmi-pro6000-BrainSphere-P150-F10",
+    "last_updated_utc": "2026-12-05T18:57:52.771576+00:00"
+  },
+  "backbones": {
+    "Qwen/Qwen2.5-VL-7B-Instruct": {
+      "backbone_id": "Qwen/Qwen2.5-VL-7B-Instruct",
+      "timestamp_utc": "2026-12-05T14:22:47.436833+00:00",
+      "model_load_sec": 253.41,
+      "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+      "idle_power_w": 54.23,
+      "hyperparameters": {
+        "seed": 42,
+        "dtype": "bfloat16",
+        "attn_implementation": "sdpa",
+        "low_res_max_side": 448,
+        "crop_pad_ratio": 0.15,
+        "min_crop_side": 112,
+        "qwen_native_max_pixels": 12845056
+      },
+      "fixed_T": {
+        "vstar_bench": 80.1047,
+        "hrbench_4k": 71.0,
+        "pope": 89.0,
+        "vstar_absent_stress": 80.5
+      },
+      "chance_floor": {
+        "vstar_bench": 35.9948,
+        "hrbench_4k": 25.0,
+        "pope": 50.0,
+        "vstar_absent_stress": 50.0
+      },
+      "hardware_profile_b1_e2e": {
+        "includes_cpu_crop_and_io": true,
+        "ms_per_image": 1050.539,
+        "joules_per_image": 303.2463
+      },
+      "u2_blind_text_only": {
+        "vstar_bench": {
+          "benchmark": "vstar_bench",
+          "n": 191,
+          "accuracy_pct": 37.6963,
+          "chance_floor": 35.9948,
+          "gain_over_chance_pp": 1.7016,
+          "fixed_T": {
+            "T1_single_pass": 37.6963
+          },
+          "calibration_u3": {
+            "ece_10bin": 0.226768,
+            "brier_score": 0.285891,
+            "auroc_correct_vs_wrong": 0.607901,
+            "mean_confidence": 0.603731,
+            "top1_valid_option_rate_pct": 100.0
+          },
+          "tokens": {
+            "mean_visual_tokens": 0.0,
+            "p50_visual_tokens": 0.0,
+            "p90_visual_tokens": 0.0,
+            "max_visual_tokens": 0,
+            "mean_total_tokens": 54.93
+          },
+          "hardware_profile_b1_e2e": {
+            "includes_cpu_crop_and_io": true,
+            "ms_per_image": 16.093,
+            "p50_ms_per_image": 16.068,
+            "p90_ms_per_image": 16.209,
+            "gpu_only_ms_per_image": 15.408,
+            "cpu_and_io_ms_per_image": 0.685,
+            "joules_per_image": 4.0542,
+            "total_energy_joules": 774.355,
+            "wall_duration_sec": 3.08,
+            "avg_power_w": 251.43,
+            "peak_power_w": 305.87,
+            "peak_vram_allocated_gb": 15.522,
+            "peak_vram_reserved_gb": 15.73
+          },
+          "category_breakdown": {
+            "direct_attributes": {
+              "n": 115,
+              "accuracy_pct": 27.8261,
+              "ece": 0.2819,
+              "mean_visual_tokens": 0.0
+            },
+            "relative_position": {
+              "n": 76,
+              "accuracy_pct": 52.6316,
+              "ece": 0.149939,
+              "mean_visual_tokens": 0.0
+            }
+          },
+          "provenance": {
+            "name": "Qwen/Qwen2.5-VL-7B-Instruct:vstar_bench:blind",
+            "effective_tags": [
+              "ZERO_SHOT"
+            ]
+          }
+        },
+        "hrbench_4k": {
+          "benchmark": "hrbench_4k",
+          "n": 400,
+          "accuracy_pct": 31.25,
+          "chance_floor": 25.0,
+          "gain_over_chance_pp": 6.25,
+          "fixed_T": {
+            "T1_single_pass": 31.25
+          },
+          "calibration_u3": {
+            "ece_10bin": 0.214117,
+            "brier_score": 0.260313,
+            "auroc_correct_vs_wrong": 0.600233,
+            "mean_confidence": 0.526617,
+            "top1_valid_option_rate_pct": 100.0
+          },
+          "tokens": {
+            "mean_visual_tokens": 0.0,
+            "p50_visual_tokens": 0.0,
+            "p90_visual_tokens": 0.0,
+            "max_visual_tokens": 0,
+            "mean_total_tokens": 70.86
+          },
+          "hardware_profile_b1_e2e": {
+            "includes_cpu_crop_and_io": true,
+            "ms_per_image": 18.985,
+            "p50_ms_per_image": 19.764,
+            "p90_ms_per_image": 20.407,
+            "gpu_only_ms_per_image": 18.244,
+            "cpu_and_io_ms_per_image": 0.741,
+            "joules_per_image": 5.6266,
+            "total_energy_joules": 2250.646,
+            "wall_duration_sec": 7.606,
+            "avg_power_w": 295.92,
+            "peak_power_w": 304.36,
+            "peak_vram_allocated_gb": 15.539,
+            "peak_vram_reserved_gb": 15.883
+          },
+          "category_breakdown": {
+            "cross": {
+              "n": 200,
+              "accuracy_pct": 23.0,
+              "ece": 0.287547,
+              "mean_visual_tokens": 0.0
+            },
+            "single": {
+              "n": 200,
+              "accuracy_pct": 39.5,
+              "ece": 0.146091,
+              "mean_visual_tokens": 0.0
+            }
+          },
+          "provenance": {
+            "name": "Qwen/Qwen2.5-VL-7B-Instruct:hrbench_4k:blind",
+            "effective_tags": [
+              "ZERO_SHOT"
+            ]
+          }
+        },
+        "pope": {
+          "benchmark": "pope",
+          "n": 300,
+          "accuracy_pct": 50.0,
+          "chance_floor": 50.0,
+          "gain_over_chance_pp": 0.0,
+          "fixed_T": {
+            "T1_single_pass": 50.0
+          },
+          "calibration_u3": {
+            "ece_10bin": 0.427374,
+            "brier_score": 0.45336,
+            "auroc_correct_vs_wrong": 0.289,
+            "mean_confidence": 0.920757,
+            "top1_valid_option_rate_pct": 100.0
+          },
+          "tokens": {
+            "mean_visual_tokens": 0.0,
+            "p50_visual_tokens": 0.0,
+            "p90_visual_tokens": 0.0,
+            "max_visual_tokens": 0,
+            "mean_total_tokens": 34.28
+          },
+          "hardware_profile_b1_e2e": {
+            "includes_cpu_crop_and_io": true,
+            "ms_per_image": 15.567,
+            "p50_ms_per_image": 15.562,
+            "p90_ms_per_image": 15.649,
+            "gpu_only_ms_per_image": 14.964,
+            "cpu_and_io_ms_per_image": 0.603,
+            "joules_per_image": 4.6402,
+            "total_energy_joules": 1392.055,
+            "wall_duration_sec": 4.678,
+            "avg_power_w": 297.57,
+            "peak_power_w": 304.9,
+            "peak_vram_allocated_gb": 15.513,
+            "peak_vram_reserved_gb": 15.703
+          },
+          "category_breakdown": {
+            "adversarial": {
+              "n": 100,
+              "accuracy_pct": 50.0,
+              "ece": 0.429605,
+              "mean_visual_tokens": 0.0
+            },
+            "popular": {
+              "n": 100,
+              "accuracy_pct": 50.0,
+              "ece": 0.440944,
+              "mean_visual_tokens": 0.0
+            },
+            "random": {
+              "n": 100,
+              "accuracy_pct": 50.0,
+              "ece": 0.440815,
+              "mean_visual_tokens": 0.0
+            }
+          },
+          "provenance": {
+            "name": "Qwen/Qwen2.5-VL-7B-Instruct:pope:blind",
+            "effective_tags": [
+              "ZERO_SHOT"
+            ]
+          },
+          "yesno_u3": {
+            "n_present": 150,
+            "n_absent": 150,
+            "present_accuracy_pct": 0.0,
+            "absent_accuracy_pct": 100.0,
+            "absent_false_positive_rate_pct": 0.0,
+            "yes_prediction_rate_pct": 0.0,
+            "auroc_present_vs_absent": 0.289444,
+            "by_split": {
+              "adversarial": {
+                "n": 100,
+                "accuracy_pct": 50.0,
+                "present_accuracy_pct": 0.0,
+                "absent_accuracy_pct": 100.0,
+                "absent_false_positive_rate_pct": 0.0,
+                "auroc_present_vs_absent": 0.2748
+              },
+              "popular": {
+                "n": 100,
+                "accuracy_pct": 50.0,
+                "present_accuracy_pct": 0.0,
+                "absent_accuracy_pct": 100.0,
+                "absent_false_positive_rate_pct": 0.0,
+                "auroc_present_vs_absent": 0.173
+              },
+              "random": {
+                "n": 100,
+                "accuracy_pct": 50.0,
+                "present_accuracy_pct": 0.0,
+                "absent_accuracy_pct": 100.0,
+                "absent_false_positive_rate_pct": 0.0,
+                "auroc_present_vs_absent": 0.4226
+              }
+            }
+          }
+        },
+        "vstar_absent_stress": {
+          "benchmark": "vstar_absent_stress",
+          "n": 200,
+          "accuracy_pct": 50.0,
+          "chance_floor": 50.0,
+          "gain_over_chance_pp": 0.0,
+          "fixed_T": {
+            "T1_single_pass": 50.0
+          },
+          "calibration_u3": {
+            "ece_10bin": 0.418976,
+            "brier_score": 0.423521,
+            "auroc_correct_vs_wrong": 0.53265,
+            "mean_confidence": 0.918976,
+            "top1_valid_option_rate_pct": 100.0
+          },
+          "tokens": {
+            "mean_visual_tokens": 0.0,
+            "p50_visual_tokens": 0.0,
+            "p90_visual_tokens": 0.0,
+            "max_visual_tokens": 0,
+            "mean_total_tokens": 43.72
+          },
+          "hardware_profile_b1_e2e": {
+            "includes_cpu_crop_and_io": true,
+            "ms_per_image": 15.881,
+            "p50_ms_per_image": 15.879,
+            "p90_ms_per_image": 15.991,
+            "gpu_only_ms_per_image": 15.252,
+            "cpu_and_io_ms_per_image": 0.629,
+            "joules_per_image": 4.7198,
+            "total_energy_joules": 943.961,
+            "wall_duration_sec": 3.182,
+            "avg_power_w": 296.68,
+            "peak_power_w": 305.11,
+            "peak_vram_allocated_gb": 15.517,
+            "peak_vram_reserved_gb": 15.705
+          },
+          "category_breakdown": {
+            "target_absent": {
+              "n": 100,
+              "accuracy_pct": 100.0,
+              "ece": 0.075426,
+              "mean_visual_tokens": 0.0
+            },
+            "target_present": {
+              "n": 100,
+              "accuracy_pct": 0.0,
+              "ece": 0.913379,
+              "mean_visual_tokens": 0.0
+            }
+          },
+          "provenance": {
+            "name": "Qwen/Qwen2.5-VL-7B-Instruct:vstar_absent_stress:blind",
+            "effective_tags": [
+              "ZERO_SHOT"
+            ]
+          },
+          "yesno_u3": {
+            "n_present": 100,
+            "n_absent": 100,
+            "present_accuracy_pct": 0.0,
+            "absent_accuracy_pct": 100.0,
+            "absent_false_positive_rate_pct": 0.0,
+            "yes_prediction_rate_pct": 0.0,
+            "auroc_present_vs_absent": 0.53265
+          }
+        }
+      },
+      "u1_u2_u3_native_highres_passive": {
+        "vstar_bench": {
+          "benchmark": "vstar_bench",
+          "n": 191,
+          "accuracy_pct": 80.1047,
+          "chance_floor": 35.9948,
+          "gain_over_chance_pp": 44.1099,
+          "fixed_T": {
+            "T1_single_pass": 80.1047
+          },
+          "calibration_u3": {
+            "ece_10bin": 0.077366,
+            "brier_score": 0.129844,
+            "auroc_correct_vs_wrong": 0.833419,
+            "mean_confidence": 0.872114,
+            "top1_valid_option_rate_pct": 100.0
+          },
+          "tokens": {
+            "mean_visual_tokens": 4471.79,
+            "p50_visual_tokens": 4320.0,
+            "p90_visual_tokens": 4914.0,
+            "max_visual_tokens": 10506,
+            "mean_total_tokens": 4528.72
+          },
+          "hardware_profile_b1_e2e": {
+            "includes_cpu_crop_and_io": true,
+            "ms_per_image": 662.149,
+            "p50_ms_per_image": 629.805,
+            "p90_ms_per_image": 742.05,
+            "gpu_only_ms_per_image": 610.47,
+            "cpu_and_io_ms_per_image": 51.679,
+            "joules_per_image": 192.867,
+            "total_energy_joules": 36837.593,
+            "wall_duration_sec": 126.503,
+            "avg_power_w": 291.2,
+            "peak_power_w": 306.63,
+            "peak_vram_allocated_gb": 18.92,
+            "peak_vram_reserved_gb": 28.969
+          },
+          "category_breakdown": {
+            "direct_attributes": {
+              "n": 115,
+              "accuracy_pct": 82.6087,
+              "ece": 0.058108,
+              "mean_visual_tokens": 4439.2
+            },
+            "relative_position": {
+              "n": 76,
+              "accuracy_pct": 76.3158,
+              "ece": 0.129516,
+              "mean_visual_tokens": 4521.11
+            }
+          },
+          "provenance": {
+            "name": "Qwen/Qwen2.5-VL-7B-Instruct:vstar_bench:native_passive",
+            "effective_tags": [
+              "ZERO_SHOT"
+            ]
+          }
+        },
+        "hrbench_4k": {
+          "benchmark": "hrbench_4k",
+          "n": 400,
+          "accuracy_pct": 71.0,
+          "chance_floor": 25.0,
+          "gain_over_chance_pp": 46.0,
+          "fixed_T": {
+            "T1_single_pass": 71.0
+          },
+          "calibration_u3": {
+            "ece_10bin": 0.109253,
+            "brier_score": 0.143694,
+            "auroc_correct_vs_wrong": 0.889327,
+            "mean_confidence": 0.819253,
+            "top1_valid_option_rate_pct": 100.0
+          },
+          "tokens": {
+            "mean_visual_tokens": 14971.6,
+            "p50_visual_tokens": 16384.0,
+            "p90_visual_tokens": 16384.0,
+            "max_visual_tokens": 16384,
+            "mean_total_tokens": 15044.47
+          },
+          "hardware_profile_b1_e2e": {
+            "includes_cpu_crop_and_io": true,
+            "ms_per_image": 2816.356,
+            "p50_ms_per_image": 3123.15,
+            "p90_ms_per_image": 3195.865,
+            "gpu_only_ms_per_image": 2597.831,
+            "cpu_and_io_ms_per_image": 218.525,
+            "joules_per_image": 805.9974,
+            "total_energy_joules": 322398.941,
+            "wall_duration_sec": 1126.62,
+            "avg_power_w": 286.16,
+            "peak_power_w": 307.92,
+            "peak_vram_allocated_gb": 20.842,
+            "peak_vram_reserved_gb": 50.197
+          },
+          "category_breakdown": {
+            "cross": {
+              "n": 200,
+              "accuracy_pct": 52.5,
+              "ece": 0.203756,
+              "mean_visual_tokens": 13958.41
+            },
+            "single": {
+              "n": 200,
+              "accuracy_pct": 89.5,
+              "ece": 0.032213,
+              "mean_visual_tokens": 15984.8
+            }
+          },
+          "provenance": {
+            "name": "Qwen/Qwen2.5-VL-7B-Instruct:hrbench_4k:native_passive",
+            "effective_tags": [
+              "ZERO_SHOT"
+            ]
+          }
+        },
+        "pope": {
+          "benchmark": "pope",
+          "n": 300,
+          "accuracy_pct": 89.0,
+          "chance_floor": 50.0,
+          "gain_over_chance_pp": 39.0,
+          "fixed_T": {
+            "T1_single_pass": 89.0
+          },
+          "calibration_u3": {
+            "ece_10bin": 0.080857,
+            "brier_score": 0.095093,
+            "auroc_correct_vs_wrong": 0.817331,
+            "mean_confidence": 0.958765,
+            "top1_valid_option_rate_pct": 100.0
+          },
+          "tokens": {
+            "mean_visual_tokens": 328.32,
+            "p50_visual_tokens": 345.0,
+            "p90_visual_tokens": 391.0,
+            "max_visual_tokens": 391,
+            "mean_total_tokens": 364.6
+          },
+          "hardware_profile_b1_e2e": {
+            "includes_cpu_crop_and_io": true,
+            "ms_per_image": 63.078,
+            "p50_ms_per_image": 61.728,
+            "p90_ms_per_image": 72.68,
+            "gpu_only_ms_per_image": 57.051,
+            "cpu_and_io_ms_per_image": 6.027,
+            "joules_per_image": 18.7917,
+            "total_energy_joules": 5637.501,
+            "wall_duration_sec": 18.944,
+            "avg_power_w": 297.58,
+            "peak_power_w": 304.45,
+            "peak_vram_allocated_gb": 15.64,
+            "peak_vram_reserved_gb": 16.141
+          },
+          "category_breakdown": {
+            "adversarial": {
+              "n": 100,
+              "accuracy_pct": 89.0,
+              "ece": 0.078271,
+              "mean_visual_tokens": 328.32
+            },
+            "popular": {
+              "n": 100,
+              "accuracy_pct": 88.0,
+              "ece": 0.090547,
+              "mean_visual_tokens": 328.32
+            },
+            "random": {
+              "n": 100,
+              "accuracy_pct": 90.0,
+              "ece": 0.073751,
+              "mean_visual_tokens": 328.32
+            }
+          },
+          "provenance": {
+            "name": "Qwen/Qwen2.5-VL-7B-Instruct:pope:native_passive",
+            "effective_tags": [
+              "ZERO_SHOT"
+            ]
+          },
+          "yesno_u3": {
+            "n_present": 150,
+            "n_absent": 150,
+            "present_accuracy_pct": 82.0,
+            "absent_accuracy_pct": 96.0,
+            "absent_false_positive_rate_pct": 4.0,
+            "yes_prediction_rate_pct": 43.0,
+            "auroc_present_vs_absent": 0.966333,
+            "by_split": {
+              "adversarial": {
+                "n": 100,
+                "accuracy_pct": 89.0,
+                "present_accuracy_pct": 82.0,
+                "absent_accuracy_pct": 96.0,
+                "absent_false_positive_rate_pct": 4.0,
+                "auroc_present_vs_absent": 0.9514
+              },
+              "popular": {
+                "n": 100,
+                "accuracy_pct": 88.0,
+                "present_accuracy_pct": 82.0,
+                "absent_accuracy_pct": 94.0,
+                "absent_false_positive_rate_pct": 6.0,
+                "auroc_present_vs_absent": 0.9658
+              },
+              "random": {
+                "n": 100,
+                "accuracy_pct": 90.0,
+                "present_accuracy_pct": 82.0,
+                "absent_accuracy_pct": 98.0,
+                "absent_false_positive_rate_pct": 2.0,
+                "auroc_present_vs_absent": 0.9818
+              }
+            }
+          }
+        },
+        "vstar_absent_stress": {
+          "benchmark": "vstar_absent_stress",
+          "n": 200,
+          "accuracy_pct": 80.5,
+          "chance_floor": 50.0,
+          "gain_over_chance_pp": 30.5,
+          "fixed_T": {
+            "T1_single_pass": 80.5
+          },
+          "calibration_u3": {
+            "ece_10bin": 0.104966,
+            "brier_score": 0.146069,
+            "auroc_correct_vs_wrong": 0.766046,
+            "mean_confidence": 0.909966,
+            "top1_valid_option_rate_pct": 100.0
+          },
+          "tokens": {
+            "mean_visual_tokens": 4463.88,
+            "p50_visual_tokens": 4320.0,
+            "p90_visual_tokens": 4816.8,
+            "max_visual_tokens": 10506,
+            "mean_total_tokens": 4509.6
+          },
+          "hardware_profile_b1_e2e": {
+            "includes_cpu_crop_and_io": true,
+            "ms_per_image": 660.574,
+            "p50_ms_per_image": 629.173,
+            "p90_ms_per_image": 717.992,
+            "gpu_only_ms_per_image": 616.179,
+            "cpu_and_io_ms_per_image": 44.395,
+            "joules_per_image": 195.3291,
+            "total_energy_joules": 39065.826,
+            "wall_duration_sec": 132.151,
+            "avg_power_w": 295.62,
+            "peak_power_w": 310.73,
+            "peak_vram_allocated_gb": 18.916,
+            "peak_vram_reserved_gb": 30.322
+          },
+          "category_breakdown": {
+            "target_absent": {
+              "n": 100,
+              "accuracy_pct": 93.0,
+              "ece": 0.019522,
+              "mean_visual_tokens": 4426.4
+            },
+            "target_present": {
+              "n": 100,
+              "accuracy_pct": 68.0,
+              "ece": 0.190411,
+              "mean_visual_tokens": 4501.36
+            }
+          },
+          "provenance": {
+            "name": "Qwen/Qwen2.5-VL-7B-Instruct:vstar_absent_stress:native_passive",
+            "effective_tags": [
+              "ZERO_SHOT"
+            ]
+          },
+          "yesno_u3": {
+            "n_present": 100,
+            "n_absent": 100,
+            "present_accuracy_pct": 68.0,
+            "absent_accuracy_pct": 93.0,
+            "absent_false_positive_rate_pct": 7.0,
+            "yes_prediction_rate_pct": 37.5,
+            "auroc_present_vs_absent": 0.92445
+          }
+        }
+      },
+      "u2_u4_retokenization_and_overzoom_vstar": {
+        "a_low_res_full_448": {
+          "benchmark": "vstar_bench",
+          "n": 191,
+          "accuracy_pct": 43.4555,
+          "chance_floor": 35.9948,
+          "gain_over_chance_pp": 7.4607,
+          "fixed_T": {
+            "T1_single_pass": 43.4555
+          },
+          "calibration_u3": {
+            "ece_10bin": 0.254099,
+            "brier_score": 0.268236,
+            "auroc_correct_vs_wrong": 0.739793,
+            "mean_confidence": 0.688654,
+            "top1_valid_option_rate_pct": 100.0
+          },
+          "tokens": {
+            "mean_visual_tokens": 171.64,
+            "p50_visual_tokens": 176.0,
+            "p90_visual_tokens": 192.0,
+            "max_visual_tokens": 224,
+            "mean_total_tokens": 228.57
+          },
+          "hardware_profile_b1_e2e": {
+            "includes_cpu_crop_and_io": true,
+            "ms_per_image": 65.712,
+            "p50_ms_per_image": 64.713,
+            "p90_ms_per_image": 68.878,
+            "gpu_only_ms_per_image": 38.111,
+            "cpu_and_io_ms_per_image": 27.601,
+            "joules_per_image": 15.1142,
+            "total_energy_joules": 2886.805,
+            "wall_duration_sec": 12.566,
+            "avg_power_w": 229.74,
+            "peak_power_w": 284.53,
+            "peak_vram_allocated_gb": 15.594,
+            "peak_vram_reserved_gb": 15.887
+          },
+          "category_breakdown": {
+            "direct_attributes": {
+              "n": 115,
+              "accuracy_pct": 33.0435,
+              "ece": 0.308222,
+              "mean_visual_tokens": 173.08
+            },
+            "relative_position": {
+              "n": 76,
+              "accuracy_pct": 59.2105,
+              "ece": 0.201343,
+              "mean_visual_tokens": 169.47
+            }
+          },
+          "provenance": {
+            "name": "Qwen/Qwen2.5-VL-7B-Instruct:vstar_bench:low_res_full_448",
+            "effective_tags": [
+              "ZERO_SHOT"
+            ]
+          }
+        },
+        "b_low_res_full_448_plus_upsampled_448_crop": {
+          "benchmark": "vstar_bench",
+          "n": 191,
+          "accuracy_pct": 71.2042,
+          "chance_floor": 35.9948,
+          "gain_over_chance_pp": 35.2094,
+          "fixed_T": {
+            "T1_single_pass": 71.2042
+          },
+          "calibration_u3": {
+            "ece_10bin": 0.061402,
+            "brier_score": 0.17725,
+            "auroc_correct_vs_wrong": 0.752941,
+            "mean_confidence": 0.764991,
+            "top1_valid_option_rate_pct": 100.0
+          },
+          "tokens": {
+            "mean_visual_tokens": 197.47,
+            "p50_visual_tokens": 192.0,
+            "p90_visual_tokens": 224.0,
+            "max_visual_tokens": 299,
+            "mean_total_tokens": 297.96
+          },
+          "hardware_profile_b1_e2e": {
+            "includes_cpu_crop_and_io": true,
+            "ms_per_image": 82.954,
+            "p50_ms_per_image": 76.606,
+            "p90_ms_per_image": 83.964,
+            "gpu_only_ms_per_image": 49.206,
+            "cpu_and_io_ms_per_image": 33.748,
+            "joules_per_image": 19.2173,
+            "total_energy_joules": 3670.502,
+            "wall_duration_sec": 15.86,
+            "avg_power_w": 231.43,
+            "peak_power_w": 250.4,
+            "peak_vram_allocated_gb": 15.629,
+            "peak_vram_reserved_gb": 16.166
+          },
+          "category_breakdown": {
+            "direct_attributes": {
+              "n": 115,
+              "accuracy_pct": 74.7826,
+              "ece": 0.076344,
+              "mean_visual_tokens": 192.94
+            },
+            "relative_position": {
+              "n": 76,
+              "accuracy_pct": 65.7895,
+              "ece": 0.066348,
+              "mean_visual_tokens": 204.32
+            }
+          },
+          "provenance": {
+            "name": "Qwen/Qwen2.5-VL-7B-Instruct:vstar_bench:low_res_full_448_plus_upsampled_448_crop",
+            "effective_tags": [
+              "GT_BBOX",
+              "ZERO_SHOT"
+            ]
+          }
+        },
+        "c_native_gt_crop_only": {
+          "benchmark": "vstar_bench",
+          "n": 191,
+          "accuracy_pct": 81.1518,
+          "chance_floor": 35.9948,
+          "gain_over_chance_pp": 45.1571,
+          "fixed_T": {
+            "T1_single_pass": 81.1518
+          },
+          "calibration_u3": {
+            "ece_10bin": 0.106538,
+            "brier_score": 0.143085,
+            "auroc_correct_vs_wrong": 0.72491,
+            "mean_confidence": 0.849412,
+            "top1_valid_option_rate_pct": 100.0
+          },
+          "tokens": {
+            "mean_visual_tokens": 25.82,
+            "p50_visual_tokens": 16.0,
+            "p90_visual_tokens": 44.0,
+            "max_visual_tokens": 107,
+            "mean_total_tokens": 96.31
+          },
+          "hardware_profile_b1_e2e": {
+            "includes_cpu_crop_and_io": true,
+            "ms_per_image": 59.053,
+            "p50_ms_per_image": 56.412,
+            "p90_ms_per_image": 65.747,
+            "gpu_only_ms_per_image": 30.279,
+            "cpu_and_io_ms_per_image": 28.774,
+            "joules_per_image": 11.4876,
+            "total_energy_joules": 2194.133,
+            "wall_duration_sec": 11.293,
+            "avg_power_w": 194.29,
+            "peak_power_w": 224.73,
+            "peak_vram_allocated_gb": 15.559,
+            "peak_vram_reserved_gb": 15.893
+          },
+          "category_breakdown": {
+            "direct_attributes": {
+              "n": 115,
+              "accuracy_pct": 93.913,
+              "ece": 0.079303,
+              "mean_visual_tokens": 19.86
+            },
+            "relative_position": {
+              "n": 76,
+              "accuracy_pct": 61.8421,
+              "ece": 0.237506,
+              "mean_visual_tokens": 34.84
+            }
+          },
+          "provenance": {
+            "name": "Qwen/Qwen2.5-VL-7B-Instruct:vstar_bench:native_gt_crop_only",
+            "effective_tags": [
+              "GT_BBOX",
+              "ZERO_SHOT"
+            ]
+          }
+        },
+        "d_low_res_full_448_plus_native_gt_crop": {
+          "benchmark": "vstar_bench",
+          "n": 191,
+          "accuracy_pct": 78.534,
+          "chance_floor": 35.9948,
+          "gain_over_chance_pp": 42.5393,
+          "fixed_T": {
+            "T1_single_pass": 78.534
+          },
+          "calibration_u3": {
+            "ece_10bin": 0.060486,
+            "brier_score": 0.135003,
+            "auroc_correct_vs_wrong": 0.836504,
+            "mean_confidence": 0.845196,
+            "top1_valid_option_rate_pct": 100.0
+          },
+          "tokens": {
+            "mean_visual_tokens": 197.47,
+            "p50_visual_tokens": 192.0,
+            "p90_visual_tokens": 224.0,
+            "max_visual_tokens": 299,
+            "mean_total_tokens": 297.96
+          },
+          "hardware_profile_b1_e2e": {
+            "includes_cpu_crop_and_io": true,
+            "ms_per_image": 82.132,
+            "p50_ms_per_image": 76.106,
+            "p90_ms_per_image": 83.689,
+            "gpu_only_ms_per_image": 48.626,
+            "cpu_and_io_ms_per_image": 33.506,
+            "joules_per_image": 18.7403,
+            "total_energy_joules": 3579.39,
+            "wall_duration_sec": 15.702,
+            "avg_power_w": 227.95,
+            "peak_power_w": 246.52,
+            "peak_vram_allocated_gb": 15.629,
+            "peak_vram_reserved_gb": 16.166
+          },
+          "category_breakdown": {
+            "direct_attributes": {
+              "n": 115,
+              "accuracy_pct": 90.4348,
+              "ece": 0.041723,
+              "mean_visual_tokens": 192.94
+            },
+            "relative_position": {
+              "n": 76,
+              "accuracy_pct": 60.5263,
+              "ece": 0.138774,
+              "mean_visual_tokens": 204.32
+            }
+          },
+          "provenance": {
+            "name": "Qwen/Qwen2.5-VL-7B-Instruct:vstar_bench:low_res_full_448_plus_native_gt_crop",
+            "effective_tags": [
+              "GT_BBOX",
+              "ZERO_SHOT"
+            ]
+          }
+        },
+        "decomposition": {
+          "overall": {
+            "native_passive_acc_pct": 80.1047,
+            "cond_a_low_res_448_acc_pct": 43.4555,
+            "cond_b_retokenize_448_crop_acc_pct": 71.2042,
+            "cond_c_native_crop_only_acc_pct": 81.1518,
+            "cond_d_low_res_plus_native_crop_acc_pct": 78.534,
+            "total_oracle_gain_pp": 35.0785,
+            "retokenization_gain_pp": 27.7487,
+            "true_new_pixel_gain_pp": 7.3298,
+            "retokenization_share_of_gain": 0.791046,
+            "overzoom_context_loss_pp": -2.6178,
+            "native_full_minus_oracle_d_pp": 1.5707,
+            "native_full_minus_lowres_a_pp": 36.6492,
+            "matched_visual_tokens_b_vs_d": {
+              "cond_b_mean_visual_tokens": 197.47,
+              "cond_d_mean_visual_tokens": 197.47
+            }
+          },
+          "by_category": {
+            "direct_attributes": {
+              "native_passive_acc_pct": 82.6087,
+              "cond_a_low_res_448_acc_pct": 33.0435,
+              "cond_b_retokenize_448_crop_acc_pct": 74.7826,
+              "cond_c_native_crop_only_acc_pct": 93.913,
+              "cond_d_low_res_plus_native_crop_acc_pct": 90.4348,
+              "total_oracle_gain_pp": 57.3913,
+              "retokenization_gain_pp": 41.7391,
+              "true_new_pixel_gain_pp": 15.6522,
+              "retokenization_share_of_gain": 0.727272,
+              "overzoom_context_loss_pp": -3.4782
+            },
+            "relative_position": {
+              "native_passive_acc_pct": 76.3158,
+              "cond_a_low_res_448_acc_pct": 59.2105,
+              "cond_b_retokenize_448_crop_acc_pct": 65.7895,
+              "cond_c_native_crop_only_acc_pct": 61.8421,
+              "cond_d_low_res_plus_native_crop_acc_pct": 60.5263,
+              "total_oracle_gain_pp": 1.3158,
+              "retokenization_gain_pp": 6.579,
+              "true_new_pixel_gain_pp": -5.2632,
+              "retokenization_share_of_gain": 5.0,
+              "overzoom_context_loss_pp": -1.3158
+            }
+          }
+        }
+      }
+    },
+    "llava-hf/llava-onevision-qwen2-7b-ov-hf": {
+      "backbone_id": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "timestamp_utc": "2026-12-05T18:57:52.754587+00:00",
+      "model_load_sec": 4.069,
+      "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+      "idle_power_w": 76.52,
+      "hyperparameters": {
+        "seed": 42,
+        "dtype": "bfloat16",
+        "attn_implementation": "sdpa",
+        "low_res_max_side": 448,
+        "crop_pad_ratio": 0.15,
+        "min_crop_side": 112,
+        "qwen_native_max_pixels": 0
+      },
+      "fixed_T": {
+        "vstar_bench": 73.2984,
+        "hrbench_4k": 66.25,
+        "pope": 92.6667,
+        "vstar_absent_stress": 82.0
+      },
+      "chance_floor": {
+        "vstar_bench": 35.9948,
+        "hrbench_4k": 25.0,
+        "pope": 50.0,
+        "vstar_absent_stress": 50.0
+      },
+      "hardware_profile_b1_e2e": {
+        "includes_cpu_crop_and_io": true,
+        "ms_per_image": 663.072,
+        "joules_per_image": 180.1576
+      },
+      "u2_blind_text_only": {
+        "vstar_bench": {
+          "benchmark": "vstar_bench",
+          "n": 191,
+          "accuracy_pct": 40.8377,
+          "chance_floor": 35.9948,
+          "gain_over_chance_pp": 4.8429,
+          "fixed_T": {
+            "T1_single_pass": 40.8377
+          },
+          "calibration_u3": {
+            "ece_10bin": 0.076025,
+            "brier_score": 0.24001,
+            "auroc_correct_vs_wrong": 0.615612,
+            "mean_confidence": 0.477287,
+            "top1_valid_option_rate_pct": 100.0
+          },
+          "tokens": {
+            "mean_visual_tokens": 0.0,
+            "p50_visual_tokens": 0.0,
+            "p90_visual_tokens": 0.0,
+            "max_visual_tokens": 0,
+            "mean_total_tokens": 42.93
+          },
+          "hardware_profile_b1_e2e": {
+            "includes_cpu_crop_and_io": true,
+            "ms_per_image": 16.332,
+            "p50_ms_per_image": 16.357,
+            "p90_ms_per_image": 16.5,
+            "gpu_only_ms_per_image": 15.765,
+            "cpu_and_io_ms_per_image": 0.566,
+            "joules_per_image": 4.3301,
+            "total_energy_joules": 827.052,
+            "wall_duration_sec": 3.125,
+            "avg_power_w": 264.63,
+            "peak_power_w": 301.78,
+            "peak_vram_allocated_gb": 15.035,
+            "peak_vram_reserved_gb": 15.195
+          },
+          "category_breakdown": {
+            "direct_attributes": {
+              "n": 115,
+              "accuracy_pct": 30.4348,
+              "ece": 0.13427,
+              "mean_visual_tokens": 0.0
+            },
+            "relative_position": {
+              "n": 76,
+              "accuracy_pct": 56.5789,
+              "ece": 0.058076,
+              "mean_visual_tokens": 0.0
+            }
+          },
+          "provenance": {
+            "name": "llava-hf/llava-onevision-qwen2-7b-ov-hf:vstar_bench:blind",
+            "effective_tags": [
+              "ZERO_SHOT"
+            ]
+          }
+        },
+        "hrbench_4k": {
+          "benchmark": "hrbench_4k",
+          "n": 400,
+          "accuracy_pct": 40.5,
+          "chance_floor": 25.0,
+          "gain_over_chance_pp": 15.5,
+          "fixed_T": {
+            "T1_single_pass": 40.5
+          },
+          "calibration_u3": {
+            "ece_10bin": 0.111599,
+            "brier_score": 0.251641,
+            "auroc_correct_vs_wrong": 0.609347,
+            "mean_confidence": 0.516599,
+            "top1_valid_option_rate_pct": 100.0
+          },
+          "tokens": {
+            "mean_visual_tokens": 0.0,
+            "p50_visual_tokens": 0.0,
+            "p90_visual_tokens": 0.0,
+            "max_visual_tokens": 0,
+            "mean_total_tokens": 58.86
+          },
+          "hardware_profile_b1_e2e": {
+            "includes_cpu_crop_and_io": true,
+            "ms_per_image": 18.062,
+            "p50_ms_per_image": 16.92,
+            "p90_ms_per_image": 20.998,
+            "gpu_only_ms_per_image": 17.442,
+            "cpu_and_io_ms_per_image": 0.619,
+            "joules_per_image": 5.4011,
+            "total_energy_joules": 2160.442,
+            "wall_duration_sec": 7.236,
+            "avg_power_w": 298.58,
+            "peak_power_w": 306.79,
+            "peak_vram_allocated_gb": 15.05,
+            "peak_vram_reserved_gb": 15.314
+          },
+          "category_breakdown": {
+            "cross": {
+              "n": 200,
+              "accuracy_pct": 32.0,
+              "ece": 0.154754,
+              "mean_visual_tokens": 0.0
+            },
+            "single": {
+              "n": 200,
+              "accuracy_pct": 49.0,
+              "ece": 0.17135,
+              "mean_visual_tokens": 0.0
+            }
+          },
+          "provenance": {
+            "name": "llava-hf/llava-onevision-qwen2-7b-ov-hf:hrbench_4k:blind",
+            "effective_tags": [
+              "ZERO_SHOT"
+            ]
+          }
+        },
+        "pope": {
+          "benchmark": "pope",
+          "n": 300,
+          "accuracy_pct": 38.0,
+          "chance_floor": 50.0,
+          "gain_over_chance_pp": -12.0,
+          "fixed_T": {
+            "T1_single_pass": 38.0
+          },
+          "calibration_u3": {
+            "ece_10bin": 0.154234,
+            "brier_score": 0.262264,
+            "auroc_correct_vs_wrong": 0.402542,
+            "mean_confidence": 0.534234,
+            "top1_valid_option_rate_pct": 100.0
+          },
+          "tokens": {
+            "mean_visual_tokens": 0.0,
+            "p50_visual_tokens": 0.0,
+            "p90_visual_tokens": 0.0,
+            "max_visual_tokens": 0,
+            "mean_total_tokens": 22.28
+          },
+          "hardware_profile_b1_e2e": {
+            "includes_cpu_crop_and_io": true,
+            "ms_per_image": 13.905,
+            "p50_ms_per_image": 13.902,
+            "p90_ms_per_image": 13.97,
+            "gpu_only_ms_per_image": 13.415,
+            "cpu_and_io_ms_per_image": 0.49,
+            "joules_per_image": 4.1524,
+            "total_energy_joules": 1245.734,
+            "wall_duration_sec": 4.179,
+            "avg_power_w": 298.09,
+            "peak_power_w": 303.46,
+            "peak_vram_allocated_gb": 15.026,
+            "peak_vram_reserved_gb": 15.166
+          },
+          "category_breakdown": {
+            "adversarial": {
+              "n": 100,
+              "accuracy_pct": 37.0,
+              "ece": 0.173661,
+              "mean_visual_tokens": 0.0
+            },
+            "popular": {
+              "n": 100,
+              "accuracy_pct": 38.0,
+              "ece": 0.164293,
+              "mean_visual_tokens": 0.0
+            },
+            "random": {
+              "n": 100,
+              "accuracy_pct": 39.0,
+              "ece": 0.13985,
+              "mean_visual_tokens": 0.0
+            }
+          },
+          "provenance": {
+            "name": "llava-hf/llava-onevision-qwen2-7b-ov-hf:pope:blind",
+            "effective_tags": [
+              "ZERO_SHOT"
+            ]
+          },
+          "yesno_u3": {
+            "n_present": 150,
+            "n_absent": 150,
+            "present_accuracy_pct": 46.6667,
+            "absent_accuracy_pct": 29.3333,
+            "absent_false_positive_rate_pct": 70.6667,
+            "yes_prediction_rate_pct": 58.6667,
+            "auroc_present_vs_absent": 0.312956,
+            "by_split": {
+              "adversarial": {
+                "n": 100,
+                "accuracy_pct": 37.0,
+                "present_accuracy_pct": 48.0,
+                "absent_accuracy_pct": 26.0,
+                "absent_false_positive_rate_pct": 74.0,
+                "auroc_present_vs_absent": 0.2668
+              },
+              "popular": {
+                "n": 100,
+                "accuracy_pct": 38.0,
+                "present_accuracy_pct": 46.0,
+                "absent_accuracy_pct": 30.0,
+                "absent_false_positive_rate_pct": 70.0,
+                "auroc_present_vs_absent": 0.2656
+              },
+              "random": {
+                "n": 100,
+                "accuracy_pct": 39.0,
+                "present_accuracy_pct": 46.0,
+                "absent_accuracy_pct": 32.0,
+                "absent_false_positive_rate_pct": 68.0,
+                "auroc_present_vs_absent": 0.4046
+              }
+            }
+          }
+        },
+        "vstar_absent_stress": {
+          "benchmark": "vstar_absent_stress",
+          "n": 200,
+          "accuracy_pct": 50.5,
+          "chance_floor": 50.0,
+          "gain_over_chance_pp": 0.5,
+          "fixed_T": {
+            "T1_single_pass": 50.5
+          },
+          "calibration_u3": {
+            "ece_10bin": 0.053502,
+            "brier_score": 0.256745,
+            "auroc_correct_vs_wrong": 0.458246,
+            "mean_confidence": 0.558502,
+            "top1_valid_option_rate_pct": 100.0
+          },
+          "tokens": {
+            "mean_visual_tokens": 0.0,
+            "p50_visual_tokens": 0.0,
+            "p90_visual_tokens": 0.0,
+            "max_visual_tokens": 0,
+            "mean_total_tokens": 31.72
+          },
+          "hardware_profile_b1_e2e": {
+            "includes_cpu_crop_and_io": true,
+            "ms_per_image": 14.332,
+            "p50_ms_per_image": 14.117,
+            "p90_ms_per_image": 15.783,
+            "gpu_only_ms_per_image": 13.837,
+            "cpu_and_io_ms_per_image": 0.495,
+            "joules_per_image": 4.2673,
+            "total_energy_joules": 853.457,
+            "wall_duration_sec": 2.872,
+            "avg_power_w": 297.19,
+            "peak_power_w": 307.14,
+            "peak_vram_allocated_gb": 15.029,
+            "peak_vram_reserved_gb": 15.164
+          },
+          "category_breakdown": {
+            "target_absent": {
+              "n": 100,
+              "accuracy_pct": 5.0,
+              "ece": 0.510296,
+              "mean_visual_tokens": 0.0
+            },
+            "target_present": {
+              "n": 100,
+              "accuracy_pct": 96.0,
+              "ece": 0.403293,
+              "mean_visual_tokens": 0.0
+            }
+          },
+          "provenance": {
+            "name": "llava-hf/llava-onevision-qwen2-7b-ov-hf:vstar_absent_stress:blind",
+            "effective_tags": [
+              "ZERO_SHOT"
+            ]
+          },
+          "yesno_u3": {
+            "n_present": 100,
+            "n_absent": 100,
+            "present_accuracy_pct": 96.0,
+            "absent_accuracy_pct": 5.0,
+            "absent_false_positive_rate_pct": 95.0,
+            "yes_prediction_rate_pct": 95.5,
+            "auroc_present_vs_absent": 0.4712
+          }
+        }
+      },
+      "u1_u2_u3_native_highres_passive": {
+        "vstar_bench": {
+          "benchmark": "vstar_bench",
+          "n": 191,
+          "accuracy_pct": 73.2984,
+          "chance_floor": 35.9948,
+          "gain_over_chance_pp": 37.3037,
+          "fixed_T": {
+            "T1_single_pass": 73.2984
+          },
+          "calibration_u3": {
+            "ece_10bin": 0.187319,
+            "brier_score": 0.210123,
+            "auroc_correct_vs_wrong": 0.776331,
+            "mean_confidence": 0.90543,
+            "top1_valid_option_rate_pct": 100.0
+          },
+          "tokens": {
+            "mean_visual_tokens": 7319.79,
+            "p50_visual_tokens": 7329.0,
+            "p90_visual_tokens": 7332.0,
+            "max_visual_tokens": 7362,
+            "mean_total_tokens": 7363.71
+          },
+          "hardware_profile_b1_e2e": {
+            "includes_cpu_crop_and_io": true,
+            "ms_per_image": 740.805,
+            "p50_ms_per_image": 712.402,
+            "p90_ms_per_image": 719.262,
+            "gpu_only_ms_per_image": 631.058,
+            "cpu_and_io_ms_per_image": 109.747,
+            "joules_per_image": 209.7916,
+            "total_energy_joules": 40070.197,
+            "wall_duration_sec": 141.527,
+            "avg_power_w": 283.13,
+            "peak_power_w": 311.88,
+            "peak_vram_allocated_gb": 17.337,
+            "peak_vram_reserved_gb": 25.293
+          },
+          "category_breakdown": {
+            "direct_attributes": {
+              "n": 115,
+              "accuracy_pct": 77.3913,
+              "ece": 0.15218,
+              "mean_visual_tokens": 7319.18
+            },
+            "relative_position": {
+              "n": 76,
+              "accuracy_pct": 67.1053,
+              "ece": 0.240489,
+              "mean_visual_tokens": 7320.7
+            }
+          },
+          "provenance": {
+            "name": "llava-hf/llava-onevision-qwen2-7b-ov-hf:vstar_bench:native_passive",
+            "effective_tags": [
+              "ZERO_SHOT"
+            ]
+          }
+        },
+        "hrbench_4k": {
+          "benchmark": "hrbench_4k",
+          "n": 400,
+          "accuracy_pct": 66.25,
+          "chance_floor": 25.0,
+          "gain_over_chance_pp": 41.25,
+          "fixed_T": {
+            "T1_single_pass": 66.25
+          },
+          "calibration_u3": {
+            "ece_10bin": 0.192408,
+            "brier_score": 0.211561,
+            "auroc_correct_vs_wrong": 0.819595,
+            "mean_confidence": 0.854908,
+            "top1_valid_option_rate_pct": 100.0
+          },
+          "tokens": {
+            "mean_visual_tokens": 7315.52,
+            "p50_visual_tokens": 7371.0,
+            "p90_visual_tokens": 7371.0,
+            "max_visual_tokens": 8227,
+            "mean_total_tokens": 7375.38
+          },
+          "hardware_profile_b1_e2e": {
+            "includes_cpu_crop_and_io": true,
+            "ms_per_image": 973.135,
+            "p50_ms_per_image": 997.663,
+            "p90_ms_per_image": 1016.928,
+            "gpu_only_ms_per_image": 669.044,
+            "cpu_and_io_ms_per_image": 304.091,
+            "joules_per_image": 239.444,
+            "total_energy_joules": 95777.619,
+            "wall_duration_sec": 389.326,
+            "avg_power_w": 246.01,
+            "peak_power_w": 311.77,
+            "peak_vram_allocated_gb": 17.543,
+            "peak_vram_reserved_gb": 29.92
+          },
+          "category_breakdown": {
+            "cross": {
+              "n": 200,
+              "accuracy_pct": 56.0,
+              "ece": 0.245488,
+              "mean_visual_tokens": 7266.98
+            },
+            "single": {
+              "n": 200,
+              "accuracy_pct": 76.5,
+              "ece": 0.139328,
+              "mean_visual_tokens": 7364.06
+            }
+          },
+          "provenance": {
+            "name": "llava-hf/llava-onevision-qwen2-7b-ov-hf:hrbench_4k:native_passive",
+            "effective_tags": [
+              "ZERO_SHOT"
+            ]
+          }
+        },
+        "pope": {
+          "benchmark": "pope",
+          "n": 300,
+          "accuracy_pct": 92.6667,
+          "chance_floor": 50.0,
+          "gain_over_chance_pp": 42.6667,
+          "fixed_T": {
+            "T1_single_pass": 92.6667
+          },
+          "calibration_u3": {
+            "ece_10bin": 0.044195,
+            "brier_score": 0.064608,
+            "auroc_correct_vs_wrong": 0.818018,
+            "mean_confidence": 0.912386,
+            "top1_valid_option_rate_pct": 100.0
+          },
+          "tokens": {
+            "mean_visual_tokens": 2557.92,
+            "p50_visual_tokens": 2709.0,
+            "p90_visual_tokens": 2929.0,
+            "max_visual_tokens": 2943,
+            "mean_total_tokens": 2581.2
+          },
+          "hardware_profile_b1_e2e": {
+            "includes_cpu_crop_and_io": true,
+            "ms_per_image": 216.715,
+            "p50_ms_per_image": 220.756,
+            "p90_ms_per_image": 236.104,
+            "gpu_only_ms_per_image": 198.906,
+            "cpu_and_io_ms_per_image": 17.809,
+            "joules_per_image": 63.6365,
+            "total_energy_joules": 19090.959,
+            "wall_duration_sec": 65.062,
+            "avg_power_w": 293.43,
+            "peak_power_w": 309.63,
+            "peak_vram_allocated_gb": 15.924,
+            "peak_vram_reserved_gb": 18.145
+          },
+          "category_breakdown": {
+            "adversarial": {
+              "n": 100,
+              "accuracy_pct": 91.0,
+              "ece": 0.053959,
+              "mean_visual_tokens": 2557.92
+            },
+            "popular": {
+              "n": 100,
+              "accuracy_pct": 93.0,
+              "ece": 0.043655,
+              "mean_visual_tokens": 2557.92
+            },
+            "random": {
+              "n": 100,
+              "accuracy_pct": 94.0,
+              "ece": 0.041582,
+              "mean_visual_tokens": 2557.92
+            }
+          },
+          "provenance": {
+            "name": "llava-hf/llava-onevision-qwen2-7b-ov-hf:pope:native_passive",
+            "effective_tags": [
+              "ZERO_SHOT"
+            ]
+          },
+          "yesno_u3": {
+            "n_present": 150,
+            "n_absent": 150,
+            "present_accuracy_pct": 88.0,
+            "absent_accuracy_pct": 97.3333,
+            "absent_false_positive_rate_pct": 2.6667,
+            "yes_prediction_rate_pct": 45.3333,
+            "auroc_present_vs_absent": 0.975467,
+            "by_split": {
+              "adversarial": {
+                "n": 100,
+                "accuracy_pct": 91.0,
+                "present_accuracy_pct": 88.0,
+                "absent_accuracy_pct": 94.0,
+                "absent_false_positive_rate_pct": 6.0,
+                "auroc_present_vs_absent": 0.96
+              },
+              "popular": {
+                "n": 100,
+                "accuracy_pct": 93.0,
+                "present_accuracy_pct": 88.0,
+                "absent_accuracy_pct": 98.0,
+                "absent_false_positive_rate_pct": 2.0,
+                "auroc_present_vs_absent": 0.9724
+              },
+              "random": {
+                "n": 100,
+                "accuracy_pct": 94.0,
+                "present_accuracy_pct": 88.0,
+                "absent_accuracy_pct": 100.0,
+                "absent_false_positive_rate_pct": 0.0,
+                "auroc_present_vs_absent": 0.994
+              }
+            }
+          }
+        },
+        "vstar_absent_stress": {
+          "benchmark": "vstar_absent_stress",
+          "n": 200,
+          "accuracy_pct": 82.0,
+          "chance_floor": 50.0,
+          "gain_over_chance_pp": 32.0,
+          "fixed_T": {
+            "T1_single_pass": 82.0
+          },
+          "calibration_u3": {
+            "ece_10bin": 0.056502,
+            "brier_score": 0.141879,
+            "auroc_correct_vs_wrong": 0.6875,
+            "mean_confidence": 0.823124,
+            "top1_valid_option_rate_pct": 100.0
+          },
+          "tokens": {
+            "mean_visual_tokens": 7319.98,
+            "p50_visual_tokens": 7329.0,
+            "p90_visual_tokens": 7332.0,
+            "max_visual_tokens": 7362,
+            "mean_total_tokens": 7352.69
+          },
+          "hardware_profile_b1_e2e": {
+            "includes_cpu_crop_and_io": true,
+            "ms_per_image": 721.635,
+            "p50_ms_per_image": 711.466,
+            "p90_ms_per_image": 715.986,
+            "gpu_only_ms_per_image": 630.7,
+            "cpu_and_io_ms_per_image": 90.935,
+            "joules_per_image": 207.7582,
+            "total_energy_joules": 41551.631,
+            "wall_duration_sec": 144.364,
+            "avg_power_w": 287.83,
+            "peak_power_w": 304.32,
+            "peak_vram_allocated_gb": 17.333,
+            "peak_vram_reserved_gb": 25.287
+          },
+          "category_breakdown": {
+            "target_absent": {
+              "n": 100,
+              "accuracy_pct": 87.0,
+              "ece": 0.057732,
+              "mean_visual_tokens": 7323.1
+            },
+            "target_present": {
+              "n": 100,
+              "accuracy_pct": 77.0,
+              "ece": 0.100736,
+              "mean_visual_tokens": 7316.85
+            }
+          },
+          "provenance": {
+            "name": "llava-hf/llava-onevision-qwen2-7b-ov-hf:vstar_absent_stress:native_passive",
+            "effective_tags": [
+              "ZERO_SHOT"
+            ]
+          },
+          "yesno_u3": {
+            "n_present": 100,
+            "n_absent": 100,
+            "present_accuracy_pct": 77.0,
+            "absent_accuracy_pct": 87.0,
+            "absent_false_positive_rate_pct": 13.0,
+            "yes_prediction_rate_pct": 45.0,
+            "auroc_present_vs_absent": 0.8841
+          }
+        }
+      },
+      "u2_u4_retokenization_and_overzoom_vstar": {
+        "a_low_res_full_448": {
+          "benchmark": "vstar_bench",
+          "n": 191,
+          "accuracy_pct": 58.1152,
+          "chance_floor": 35.9948,
+          "gain_over_chance_pp": 22.1204,
+          "fixed_T": {
+            "T1_single_pass": 58.1152
+          },
+          "calibration_u3": {
+            "ece_10bin": 0.297931,
+            "brier_score": 0.321097,
+            "auroc_correct_vs_wrong": 0.70839,
+            "mean_confidence": 0.877474,
+            "top1_valid_option_rate_pct": 100.0
+          },
+          "tokens": {
+            "mean_visual_tokens": 1855.42,
+            "p50_visual_tokens": 1836.0,
+            "p90_visual_tokens": 1944.0,
+            "max_visual_tokens": 3369,
+            "mean_total_tokens": 1899.35
+          },
+          "hardware_profile_b1_e2e": {
+            "includes_cpu_crop_and_io": true,
+            "ms_per_image": 174.323,
+            "p50_ms_per_image": 165.141,
+            "p90_ms_per_image": 193.085,
+            "gpu_only_ms_per_image": 137.635,
+            "cpu_and_io_ms_per_image": 36.688,
+            "joules_per_image": 51.1097,
+            "total_energy_joules": 9761.952,
+            "wall_duration_sec": 33.325,
+            "avg_power_w": 292.93,
+            "peak_power_w": 307.22,
+            "peak_vram_allocated_gb": 16.055,
+            "peak_vram_reserved_gb": 19.242
+          },
+          "category_breakdown": {
+            "direct_attributes": {
+              "n": 115,
+              "accuracy_pct": 56.5217,
+              "ece": 0.302947,
+              "mean_visual_tokens": 1855.83
+            },
+            "relative_position": {
+              "n": 76,
+              "accuracy_pct": 60.5263,
+              "ece": 0.29034,
+              "mean_visual_tokens": 1854.79
+            }
+          },
+          "provenance": {
+            "name": "llava-hf/llava-onevision-qwen2-7b-ov-hf:vstar_bench:low_res_full_448",
+            "effective_tags": [
+              "ZERO_SHOT"
+            ]
+          }
+        },
+        "b_low_res_full_448_plus_upsampled_448_crop": {
+          "benchmark": "vstar_bench",
+          "n": 191,
+          "accuracy_pct": 72.7749,
+          "chance_floor": 35.9948,
+          "gain_over_chance_pp": 36.7801,
+          "fixed_T": {
+            "T1_single_pass": 72.7749
+          },
+          "calibration_u3": {
+            "ece_10bin": 0.135535,
+            "brier_score": 0.181675,
+            "auroc_correct_vs_wrong": 0.807623,
+            "mean_confidence": 0.859383,
+            "top1_valid_option_rate_pct": 100.0
+          },
+          "tokens": {
+            "mean_visual_tokens": 3692.08,
+            "p50_visual_tokens": 3321.0,
+            "p90_visual_tokens": 4806.0,
+            "max_visual_tokens": 5022,
+            "mean_total_tokens": 3777.01
+          },
+          "hardware_profile_b1_e2e": {
+            "includes_cpu_crop_and_io": true,
+            "ms_per_image": 326.603,
+            "p50_ms_per_image": 283.06,
+            "p90_ms_per_image": 402.756,
+            "gpu_only_ms_per_image": 275.884,
+            "cpu_and_io_ms_per_image": 50.718,
+            "joules_per_image": 94.4477,
+            "total_energy_joules": 18039.505,
+            "wall_duration_sec": 62.413,
+            "avg_power_w": 289.03,
+            "peak_power_w": 307.25,
+            "peak_vram_allocated_gb": 16.571,
+            "peak_vram_reserved_gb": 23.988
+          },
+          "category_breakdown": {
+            "direct_attributes": {
+              "n": 115,
+              "accuracy_pct": 82.6087,
+              "ece": 0.081639,
+              "mean_visual_tokens": 3293.83
+            },
+            "relative_position": {
+              "n": 76,
+              "accuracy_pct": 57.8947,
+              "ece": 0.245182,
+              "mean_visual_tokens": 4294.71
+            }
+          },
+          "provenance": {
+            "name": "llava-hf/llava-onevision-qwen2-7b-ov-hf:vstar_bench:low_res_full_448_plus_upsampled_448_crop",
+            "effective_tags": [
+              "GT_BBOX",
+              "ZERO_SHOT"
+            ]
+          }
+        },
+        "c_native_gt_crop_only": {
+          "benchmark": "vstar_bench",
+          "n": 191,
+          "accuracy_pct": 83.2461,
+          "chance_floor": 35.9948,
+          "gain_over_chance_pp": 47.2513,
+          "fixed_T": {
+            "T1_single_pass": 83.2461
+          },
+          "calibration_u3": {
+            "ece_10bin": 0.122772,
+            "brier_score": 0.140183,
+            "auroc_correct_vs_wrong": 0.819772,
+            "mean_confidence": 0.940047,
+            "top1_valid_option_rate_pct": 100.0
+          },
+          "tokens": {
+            "mean_visual_tokens": 1836.66,
+            "p50_visual_tokens": 1485.0,
+            "p90_visual_tokens": 2970.0,
+            "max_visual_tokens": 2970,
+            "mean_total_tokens": 1893.59
+          },
+          "hardware_profile_b1_e2e": {
+            "includes_cpu_crop_and_io": true,
+            "ms_per_image": 182.712,
+            "p50_ms_per_image": 152.173,
+            "p90_ms_per_image": 248.856,
+            "gpu_only_ms_per_image": 143.286,
+            "cpu_and_io_ms_per_image": 39.426,
+            "joules_per_image": 53.0232,
+            "total_energy_joules": 10127.426,
+            "wall_duration_sec": 34.928,
+            "avg_power_w": 289.95,
+            "peak_power_w": 308.65,
+            "peak_vram_allocated_gb": 15.937,
+            "peak_vram_reserved_gb": 19.445
+          },
+          "category_breakdown": {
+            "direct_attributes": {
+              "n": 115,
+              "accuracy_pct": 97.3913,
+              "ece": 0.01547,
+              "mean_visual_tokens": 1437.99
+            },
+            "relative_position": {
+              "n": 76,
+              "accuracy_pct": 61.8421,
+              "ece": 0.301478,
+              "mean_visual_tokens": 2439.92
+            }
+          },
+          "provenance": {
+            "name": "llava-hf/llava-onevision-qwen2-7b-ov-hf:vstar_bench:native_gt_crop_only",
+            "effective_tags": [
+              "GT_BBOX",
+              "ZERO_SHOT"
+            ]
+          }
+        },
+        "d_low_res_full_448_plus_native_gt_crop": {
+          "benchmark": "vstar_bench",
+          "n": 191,
+          "accuracy_pct": 82.7225,
+          "chance_floor": 35.9948,
+          "gain_over_chance_pp": 46.7277,
+          "fixed_T": {
+            "T1_single_pass": 82.7225
+          },
+          "calibration_u3": {
+            "ece_10bin": 0.130551,
+            "brier_score": 0.137094,
+            "auroc_correct_vs_wrong": 0.859896,
+            "mean_confidence": 0.934308,
+            "top1_valid_option_rate_pct": 100.0
+          },
+          "tokens": {
+            "mean_visual_tokens": 3692.08,
+            "p50_visual_tokens": 3321.0,
+            "p90_visual_tokens": 4806.0,
+            "max_visual_tokens": 5022,
+            "mean_total_tokens": 3777.01
+          },
+          "hardware_profile_b1_e2e": {
+            "includes_cpu_crop_and_io": true,
+            "ms_per_image": 322.38,
+            "p50_ms_per_image": 283.199,
+            "p90_ms_per_image": 396.989,
+            "gpu_only_ms_per_image": 275.801,
+            "cpu_and_io_ms_per_image": 46.58,
+            "joules_per_image": 94.2134,
+            "total_energy_joules": 17994.765,
+            "wall_duration_sec": 61.607,
+            "avg_power_w": 292.09,
+            "peak_power_w": 306.55,
+            "peak_vram_allocated_gb": 16.571,
+            "peak_vram_reserved_gb": 23.988
+          },
+          "category_breakdown": {
+            "direct_attributes": {
+              "n": 115,
+              "accuracy_pct": 99.1304,
+              "ece": 0.015022,
+              "mean_visual_tokens": 3293.83
+            },
+            "relative_position": {
+              "n": 76,
+              "accuracy_pct": 57.8947,
+              "ece": 0.313552,
+              "mean_visual_tokens": 4294.71
+            }
+          },
+          "provenance": {
+            "name": "llava-hf/llava-onevision-qwen2-7b-ov-hf:vstar_bench:low_res_full_448_plus_native_gt_crop",
+            "effective_tags": [
+              "GT_BBOX",
+              "ZERO_SHOT"
+            ]
+          }
+        },
+        "decomposition": {
+          "overall": {
+            "native_passive_acc_pct": 73.2984,
+            "cond_a_low_res_448_acc_pct": 58.1152,
+            "cond_b_retokenize_448_crop_acc_pct": 72.7749,
+            "cond_c_native_crop_only_acc_pct": 83.2461,
+            "cond_d_low_res_plus_native_crop_acc_pct": 82.7225,
+            "total_oracle_gain_pp": 24.6073,
+            "retokenization_gain_pp": 14.6597,
+            "true_new_pixel_gain_pp": 9.9476,
+            "retokenization_share_of_gain": 0.595746,
+            "overzoom_context_loss_pp": -0.5236,
+            "native_full_minus_oracle_d_pp": -9.4241,
+            "native_full_minus_lowres_a_pp": 15.1832,
+            "matched_visual_tokens_b_vs_d": {
+              "cond_b_mean_visual_tokens": 3692.08,
+              "cond_d_mean_visual_tokens": 3692.08
+            }
+          },
+          "by_category": {
+            "direct_attributes": {
+              "native_passive_acc_pct": 77.3913,
+              "cond_a_low_res_448_acc_pct": 56.5217,
+              "cond_b_retokenize_448_crop_acc_pct": 82.6087,
+              "cond_c_native_crop_only_acc_pct": 97.3913,
+              "cond_d_low_res_plus_native_crop_acc_pct": 99.1304,
+              "total_oracle_gain_pp": 42.6087,
+              "retokenization_gain_pp": 26.087,
+              "true_new_pixel_gain_pp": 16.5217,
+              "retokenization_share_of_gain": 0.612246,
+              "overzoom_context_loss_pp": 1.7391
+            },
+            "relative_position": {
+              "native_passive_acc_pct": 67.1053,
+              "cond_a_low_res_448_acc_pct": 60.5263,
+              "cond_b_retokenize_448_crop_acc_pct": 57.8947,
+              "cond_c_native_crop_only_acc_pct": 61.8421,
+              "cond_d_low_res_plus_native_crop_acc_pct": 57.8947,
+              "total_oracle_gain_pp": -2.6316,
+              "retokenization_gain_pp": -2.6316,
+              "true_new_pixel_gain_pp": 0.0,
+              "retokenization_share_of_gain": 1.0,
+              "overzoom_context_loss_pp": -3.9474
+            }
+          }
+        }
+      }
+    }
+  },
+  "u6_cross_backbone_portability": {
+    "status": "complete_dual_backbone",
+    "backbone_1": "Qwen/Qwen2.5-VL-7B-Instruct",
+    "backbone_2": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+    "blind_acc_delta_pp": {
+      "vstar_bench": 3.1414,
+      "hrbench_4k": 9.25,
+      "pope": -12.0,
+      "vstar_absent_stress": 0.5
+    },
+    "native_passive_acc_delta_pp": {
+      "vstar_bench": -6.8063,
+      "hrbench_4k": -4.75,
+      "pope": 3.6667,
+      "vstar_absent_stress": 1.5
+    },
+    "native_passive_e2e_ms_ratio_b2_over_b1": {
+      "vstar_bench": 1.1188,
+      "hrbench_4k": 0.3455,
+      "pope": 3.4357,
+      "vstar_absent_stress": 1.0924
+    },
+    "native_passive_joules_ratio_b2_over_b1": {
+      "vstar_bench": 1.0878,
+      "hrbench_4k": 0.2971,
+      "pope": 3.3864,
+      "vstar_absent_stress": 1.0636
+    },
+    "retokenization_decomposition_comparison": {
+      "retokenization_gain_pp": {
+        "Qwen/Qwen2.5-VL-7B-Instruct": 27.7487,
+        "llava-hf/llava-onevision-qwen2-7b-ov-hf": 14.6597
+      },
+      "true_new_pixel_gain_pp": {
+        "Qwen/Qwen2.5-VL-7B-Instruct": 7.3298,
+        "llava-hf/llava-onevision-qwen2-7b-ov-hf": 9.9476
+      },
+      "overzoom_context_loss_pp": {
+        "Qwen/Qwen2.5-VL-7B-Instruct": -2.6178,
+        "llava-hf/llava-onevision-qwen2-7b-ov-hf": -0.5236
+      }
+    }
+  }
+}

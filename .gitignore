@@ -1,0 +1,64 @@
+# Local personal workflows, archives, and agent workspace metadata
+.local/
+
+# Local personal agent customizations (track shared avbench harness only)
+.agents/*
+!.agents/hooks.json
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/avbench-*/
+
+# Large datasets, third-party repos, checkpoints, and run logs
+data/
+datasets/
+third_party/
+checkpoints/
+logs/
+hf_cache/
+*_ckpt.json
+
+# Python environments, caches, and build artifacts
+.venv*/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Environment & secrets
+.env*
+!.env.example
+
+# Databases, documents, weights, and archives
+*.sqlite*
+*.db
+*.pdf
+*.pt
+*.pth
+*.pth.tar
+*.ckpt
+*.safetensors
+*.bin
+*.tar.gz
+*.tgz
+*.zip
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Explicitly allow publication figure assets
+!assets/
+!assets/*.png
+!assets/*.svg
