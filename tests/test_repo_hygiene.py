@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import subprocess
 import sys
 from pathlib import Path
 from types import ModuleType
@@ -150,3 +151,21 @@ def test_catches_opaque_filenames_internal_jargon_and_index_drift(tmp_path: Path
     assert rules.count("OPAQUE_NAME") == 3
     assert rules.count("INTERNAL_JARGON") == 1
     assert rules.count("INDEX_SYNC") == 2
+
+
+def test_catches_gitignored_source_files(tmp_path: Path) -> None:
+    hygiene = _load_hygiene_module()
+    subprocess.run(["git", "init", "-q"], cwd=str(tmp_path), check=True)
+    (tmp_path / "src" / "pkg" / "datasets").mkdir(parents=True)
+    (tmp_path / "src" / "pkg" / "datasets" / "mod.py").write_text("x = 1\n", encoding="utf-8")
+
+    # Unanchored `datasets/` swallows src/pkg/datasets/mod.py
+    (tmp_path / ".gitignore").write_text("datasets/\n", encoding="utf-8")
+    violations, _ = hygiene.check_repo_hygiene(tmp_path)
+    assert [v.rule for v in violations] == ["GITIGNORED_SOURCE"]
+    assert violations[0].rel_path == "src/pkg/datasets/mod.py"
+
+    # Root-anchored `/datasets/` allows src/pkg/datasets/mod.py
+    (tmp_path / ".gitignore").write_text("/datasets/\n", encoding="utf-8")
+    violations_clean, _ = hygiene.check_repo_hygiene(tmp_path)
+    assert violations_clean == []

@@ -23,6 +23,7 @@
 | **P12** | 幾何與解析度錯位 | `P1b` 遺漏 RoPE、`LLaVA` AnyRes 方形 `isqrt` 錯置、`QWEN_MIN_PIXELS` `16×` 膨脹、`max_pixels` 算式少 `6.25%` | 忽略 `image_newline` 矩形 `(H_unpad, W_unpad+1)` 佈局與算式常數筆誤（`1280*12 != 16384`） | 抽離純 CPU 元件至 [src/avbench/methods/components/](../src/avbench/methods/components/) ＋ [test_method_components.py](../tests/test_method_components.py) 精確幾何單測 |
 | **P13** | 評測口徑與子集失配 | `P3a` 分裂閾值、子集錯比全量基線、單詞元遠距雙目標坍縮、`aViT` 探針未對齊 | 未配對同 FPR `tau_05` 控制組、未於篩選子集後重平衡、單查詢詞元無法覆蓋雙目標 | 統一配對 `raw_tau05` / 同子集基線 / `CanViTParityProbe` 對齊（[eval_causal_closure.py](../benchmarks/phase2/eval_causal_closure.py)、[eval_phase1_parity.py](../benchmarks/phase2/eval_phase1_parity.py)） |
 | **P14** | 驗證防線盲點與 CLI 倒置 | `check_repo_hygiene.py`/`cli.py` 全域 `allow_none=True`、`leaderboard` `Gate` 狀態倒置、`NVMLPowerMonitor.__exit__` 丟棄結果 | 遺漏集中式 `LEGACY_NULL_ALLOWED_JSONS` 白名單與 `else` 分支預設 `PASS` 邏輯漏洞 | 單一來源白名單（[invariants.py](../src/avbench/core/invariants.py)）＋ `cli.py` / `profiling.py` 修復 ＋ [test_repo_hygiene.py](../tests/test_repo_hygiene.py) 迴歸單測 |
+| **P15** | `.gitignore` 誤吞套件目錄 | 本地 `make check` 全過但 GitHub Actions CI 缺失 `src/avbench/datasets/` 報 `I001` | `.gitignore` 使用未錨定 `datasets/` 誤匹配 `src/avbench/datasets/*.py` 導致 `git add` 跳過 | 根目錄錨定 `/datasets/`、`/data/`、`/assets/` ＋ `GITIGNORED_SOURCE` 檢查（[check_repo_hygiene.py](../scripts/check_repo_hygiene.py)） |
 
 ---
 

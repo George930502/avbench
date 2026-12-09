@@ -11,19 +11,19 @@ CLAUDE.md
 **/CLAUDE.md
 
 # Large datasets, third-party repos, checkpoints, locks, and run logs
-data/
-datasets/
-third_party/
-checkpoints/
-logs/
-hf_cache/
+/data/
+/datasets/
+/third_party/
+/checkpoints/
+/logs/
+/hf_cache/
 *_ckpt.json
 *.ckpt.jsonl
 .gpu.lock
 *.log
 
 # High-DPI rendered figures (reproducible via scripts/plot_phase1_figures.py)
-assets/
+/assets/
 
 # Python environments, caches, and build artifacts
 .venv*/

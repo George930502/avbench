@@ -192,6 +192,48 @@ def _check_tracked_gitignored(root: Path) -> list[HygieneViolation]:
     return violations
 
 
+def _check_ignored_source_files(root: Path) -> list[HygieneViolation]:
+    """Ensure no Python source file under src/, tests/, scripts/, or benchmarks/ is swallowed by .gitignore."""
+    if not _is_git_repo(root):
+        return []
+    candidates: list[str] = []
+    for top in ("src", "tests", "scripts", "benchmarks"):
+        base = root / top
+        if not base.is_dir():
+            continue
+        for dirpath, dirnames, filenames in os.walk(base):
+            dirnames[:] = sorted(d for d in dirnames if not _is_excluded_dir(d))
+            for fname in sorted(filenames):
+                if fname.endswith(".py"):
+                    candidates.append((Path(dirpath) / fname).relative_to(root).as_posix())
+    if not candidates:
+        return []
+    try:
+        proc = subprocess.run(
+            ["git", "check-ignore", "--stdin"],
+            input="\n".join(candidates) + "\n",
+            cwd=str(root),
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+    except OSError:
+        return []
+    violations: list[HygieneViolation] = []
+    for line in proc.stdout.splitlines():
+        rel = line.strip()
+        if rel:
+            violations.append(
+                HygieneViolation(
+                    "GITIGNORED_SOURCE",
+                    rel,
+                    None,
+                    "Python source file is matched by .gitignore (anchor top-level data/artifact dirs with leading '/')",
+                )
+            )
+    return violations
+
+
 def _check_file_size(path: Path, rel_posix: str) -> list[HygieneViolation]:
     size = path.stat().st_size
     if size > MAX_RESULT_JSON_BYTES:
@@ -459,6 +501,7 @@ def check_repo_hygiene(root: str | Path) -> tuple[list[HygieneViolation], int]:
     violations: list[HygieneViolation] = []
 
     violations.extend(_check_tracked_gitignored(root_path))
+    violations.extend(_check_ignored_source_files(root_path))
 
     for path in files:
         rel_posix = path.relative_to(root_path).as_posix()
