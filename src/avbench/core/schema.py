@@ -92,6 +92,17 @@ class AdapterOutput:
     total_tokens: int = 0
     latency_ms: float = 0.0
     metadata: dict[str, Any] = field(default_factory=dict)
+    presence_score: float | None = None
+
+    @property
+    def resolved_presence_score(self) -> float:
+        """Return explicit P(present) / presence score, or derive directional P(Yes) from confidence."""
+        if self.presence_score is not None:
+            return float(self.presence_score)
+        pred_low = self.prediction.strip().lower()
+        if self.abstained or pred_low in {"no", "absent", "false", "0"}:
+            return float(1.0 - self.confidence)
+        return float(self.confidence)
 
     @property
     def resolved_initial_prediction(self) -> str:
@@ -111,6 +122,32 @@ class AdapterOutput:
 
 
 @dataclass(frozen=True)
+class QuiescenceSnapshot:
+    """Point-in-time 4-check NVML quiescence snapshot for shared-GPU governance (ADR-0005)."""
+
+    is_quiescent: bool
+    u1_certification: str
+    external_compute_pids: tuple[int, ...] = ()
+    external_graphics_pids: tuple[int, ...] = ()
+    device_vram_used_mb: float = 0.0
+    our_pid_nvml_used_mb: float = 0.0
+    unexplained_vram_mb: float = 0.0
+    gpu_util_pct: float = 0.0
+    mem_util_pct: float = 0.0
+    power_watts: float = 0.0
+    sm_clock_mhz: float = 0.0
+    sw_power_cap_active: bool = False
+    thermal_slowdown_active: bool = False
+    reason: str = ""
+
+    def to_dict(self) -> dict[str, Any]:
+        payload = asdict(self)
+        payload["external_compute_pids"] = list(self.external_compute_pids)
+        payload["external_graphics_pids"] = list(self.external_graphics_pids)
+        return payload
+
+
+@dataclass(frozen=True)
 class HardwareProfile:
     """End-to-end B=1 hardware profile (U1 axis)."""
 
@@ -122,6 +159,20 @@ class HardwareProfile:
     num_samples: int = 0
     backend: str = "cpu_fallback"
     device_name: str = "unknown"
+    process_peak_vram_alloc_mb: float = 0.0
+    process_peak_vram_reserved_mb: float = 0.0
+    device_peak_vram_used_mb: float = 0.0
+    u1_certification: str = "UNVERIFIED_LEGACY"
+    external_compute_app_count_max: int = 0
+    external_graphics_app_count_max: int = 0
+    unexplained_vram_mb_max: float = 0.0
+    pre_slice_gpu_util_pct: float = 0.0
+    pre_slice_mem_util_pct: float = 0.0
+    baseline_power_watts: float = 0.0
+    sm_clock_mhz_min: float = 0.0
+    sm_clock_mhz_max: float = 0.0
+    sw_power_cap_active_frac: float = 0.0
+    thermal_slowdown_active_frac: float = 0.0
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

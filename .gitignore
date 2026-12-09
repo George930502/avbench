@@ -1,14 +1,16 @@
-# Local personal workflows, archives, and agent workspace metadata
+# Local personal workflows, archives, and AI coding assistant configs
+# (Each contributor keeps their own local AI/IDE tooling out of shared Git history)
 .local/
+.agents/
+.claude/
+.cursor/
+.windsurf/
+AGENTS.md
+**/AGENTS.md
+CLAUDE.md
+**/CLAUDE.md
 
-# Local personal agent customizations (track shared avbench harness only)
-.agents/*
-!.agents/hooks.json
-!.agents/skills/
-.agents/skills/*
-!.agents/skills/avbench-*/
-
-# Large datasets, third-party repos, checkpoints, and run logs
+# Large datasets, third-party repos, checkpoints, locks, and run logs
 data/
 datasets/
 third_party/
@@ -16,6 +18,12 @@ checkpoints/
 logs/
 hf_cache/
 *_ckpt.json
+*.ckpt.jsonl
+.gpu.lock
+*.log
+
+# High-DPI rendered figures (reproducible via scripts/plot_phase1_figures.py)
+assets/
 
 # Python environments, caches, and build artifacts
 .venv*/
@@ -36,7 +44,7 @@ htmlcov/
 .env*
 !.env.example
 
-# Databases, documents, weights, and archives
+# Databases, documents, weights, scientific binaries, media, and archives
 *.sqlite*
 *.db
 *.pdf
@@ -46,6 +54,16 @@ htmlcov/
 *.ckpt
 *.safetensors
 *.bin
+*.npy
+*.npz
+*.h5
+*.hdf5
+*.parquet
+*.onnx
+*.pkl
+*.pickle
+*.mp4
+*.mov
 *.tar.gz
 *.tgz
 *.zip
@@ -57,8 +75,3 @@ Thumbs.db
 *.swo
 .vscode/
 .idea/
-
-# Explicitly allow publication figure assets
-!assets/
-!assets/*.png
-!assets/*.svg

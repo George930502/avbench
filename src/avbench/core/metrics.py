@@ -183,10 +183,10 @@ def compute_trajectory_transitions(
         raise ValueError(f"Length mismatch: step1_correct ({len(s1)}) vs final_correct ({len(sf)})")
 
     n = len(s1)
-    c1_c_final = sum(1 for a, b in zip(s1, sf) if a and b)
-    c1_w_final = sum(1 for a, b in zip(s1, sf) if a and not b)
-    w1_c_final = sum(1 for a, b in zip(s1, sf) if not a and b)
-    w1_w_final = sum(1 for a, b in zip(s1, sf) if not a and not b)
+    c1_c_final = sum(1 for a, b in zip(s1, sf, strict=True) if a and b)
+    c1_w_final = sum(1 for a, b in zip(s1, sf, strict=True) if a and not b)
+    w1_c_final = sum(1 for a, b in zip(s1, sf, strict=True) if not a and b)
+    w1_w_final = sum(1 for a, b in zip(s1, sf, strict=True) if not a and not b)
 
     c1_total = c1_c_final + c1_w_final
     w1_total = w1_c_final + w1_w_final
@@ -221,10 +221,10 @@ def compute_mcnemar_exact(
     if len(a) != len(b_vec):
         raise ValueError(f"Length mismatch: correct_a ({len(a)}) vs correct_b ({len(b_vec)})")
 
-    both_correct = sum(1 for x, y in zip(a, b_vec) if x and y)
-    a_only = sum(1 for x, y in zip(a, b_vec) if x and not y)
-    b_only = sum(1 for x, y in zip(a, b_vec) if not x and y)
-    both_wrong = sum(1 for x, y in zip(a, b_vec) if not x and not y)
+    both_correct = sum(1 for x, y in zip(a, b_vec, strict=True) if x and y)
+    a_only = sum(1 for x, y in zip(a, b_vec, strict=True) if x and not y)
+    b_only = sum(1 for x, y in zip(a, b_vec, strict=True) if not x and y)
+    both_wrong = sum(1 for x, y in zip(a, b_vec, strict=True) if not x and not y)
 
     n_disc = a_only + b_only
     if n_disc == 0:
@@ -247,4 +247,97 @@ def compute_mcnemar_exact(
         "both_wrong": both_wrong,
         "discordant": n_disc,
         "p_value": float(p_value),
+    }
+
+
+def compute_mcnemar_summary(
+    y_a: Sequence[bool | int],
+    y_b: Sequence[bool | int],
+) -> dict[str, Any]:
+    """Exact two-sided binomial McNemar summary with paired accuracy percentages and delta_pp."""
+    raw = compute_mcnemar_exact(y_a, y_b)
+    n = int(raw["n"])
+    if n == 0:
+        return {
+            "n": 0,
+            "acc_a_pct": 0.0,
+            "acc_b_pct": 0.0,
+            "delta_pp": 0.0,
+            "a_only_correct": 0,
+            "b_only_correct": 0,
+            "n_discordant": 0,
+            "p_value": 1.0,
+        }
+    acc_a = 100.0 * sum(bool(v) for v in y_a) / float(n)
+    acc_b = 100.0 * sum(bool(v) for v in y_b) / float(n)
+    return {
+        "n": n,
+        "acc_a_pct": round(acc_a, 4),
+        "acc_b_pct": round(acc_b, 4),
+        "delta_pp": round(acc_a - acc_b, 4),
+        "a_only_correct": int(raw["a_only_correct"]),
+        "b_only_correct": int(raw["b_only_correct"]),
+        "n_discordant": int(raw["discordant"]),
+        "p_value": float(raw["p_value"]),
+    }
+
+
+def compute_unified_u2_net_gain_ratio(
+    acc_active: float,
+    acc_passive_lowres: float,
+    acc_passive_native: float,
+) -> dict[str, float]:
+    """Unified U2 net-gain-ratio: `(acc_active - acc_lowres) / (acc_native - acc_lowres)`."""
+    total_gap_pp = float(acc_passive_native) - float(acc_passive_lowres)
+    net_gain_pp = float(acc_active) - float(acc_passive_lowres)
+    ratio = net_gain_pp / total_gap_pp if abs(total_gap_pp) > 1e-9 else 0.0
+    return {
+        "total_gap_pp": round(total_gap_pp, 4),
+        "net_gain_pp": round(net_gain_pp, 4),
+        "net_gain_ratio": round(ratio, 6),
+    }
+
+
+def compute_auroc_and_tpr_at_fpr(
+    scores: Sequence[float],
+    labels: Sequence[int | bool],
+    *,
+    target_fpr: float = 0.05,
+) -> dict[str, float]:
+    """Compute exact trapezoidal AUROC and TPR at `FPR <= target_fpr` (higher score = label 1)."""
+    if len(scores) != len(labels) or len(scores) == 0:
+        return {"auroc": 0.5, "tpr_at_target_fpr": 0.0, "threshold_at_target_fpr": 0.0}
+
+    s = np.asarray(scores, dtype=np.float64)
+    y = np.asarray(labels, dtype=np.int64)
+    n_pos = int(np.sum(y == 1))
+    n_neg = int(np.sum(y == 0))
+    if n_pos == 0 or n_neg == 0:
+        return {"auroc": 0.5, "tpr_at_target_fpr": 0.0, "threshold_at_target_fpr": 0.0}
+
+    order = np.argsort(-s, kind="mergesort")
+    s_sorted = s[order]
+    y_sorted = y[order]
+
+    distinct_idx = np.where(np.diff(s_sorted) != 0)[0]
+    thresh_idx = np.r_[distinct_idx, y_sorted.size - 1]
+    tps = np.cumsum(y_sorted == 1)[thresh_idx]
+    fps = np.cumsum(y_sorted == 0)[thresh_idx]
+
+    tpr = np.r_[0.0, tps / float(n_pos)]
+    fpr = np.r_[0.0, fps / float(n_neg)]
+    thresholds = np.r_[float("inf"), s_sorted[thresh_idx]]
+
+    auroc = float(np.trapezoid(tpr, fpr)) if hasattr(np, "trapezoid") else float(np.trapz(tpr, fpr))
+
+    valid = np.where(fpr <= target_fpr + 1e-12)[0]
+    best_i = int(valid[-1]) if valid.size > 0 else 0
+    best_thresh = float(thresholds[best_i])
+    if not math.isfinite(best_thresh):
+        best_thresh = float(np.max(s) + 1e-6)
+
+    return {
+        "auroc": round(auroc, 6),
+        "tpr_at_target_fpr": round(float(tpr[best_i]), 6),
+        "threshold_at_target_fpr": round(best_thresh, 6),
     }

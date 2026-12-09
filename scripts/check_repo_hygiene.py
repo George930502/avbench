@@ -1,65 +1,54 @@
 #!/usr/bin/env python3
-"""Automated Gate 4 Repository Hygiene & Integrity Enforcer.
+"""Automated Repository Hygiene & Scientific Integrity Enforcer.
 
-Checks all non-ignored repository files (including tracked `.agents/hooks.json`
-and `.agents/skills/avbench-*/`, while excluding `.local/`,
-`.agents/skills/s2-literature-pipeline/`, `.agents/rules/`, `.git/`,
-`.venv*/`, `__pycache__/`) against five automated rules:
-  1. Zero personal absolute paths (`/Users/`, `/home/george`, `file:///`, `C:\\Users\\`)
-     in `.md`, `.py`, `.json`, `.yml`, `.yaml`, `.toml`, and `Makefile`.
-  2. Zero broken or forbidden relative Markdown links `[...](...)` in all `.md` files
-     (ignoring external URLs, `mailto:`, `#anchors`, and fenced/inline code; allowing
-     tracked `.agents/hooks.json` & `.agents/skills/avbench-*/`, while forbidding links
-     to `.local/` or personal `.agents/` paths).
-  3. Verified `results/**/*.json` integrity: valid JSON, zero `None`/`NaN`/`Inf`
-     via `assert_no_null_or_nonfinite`, and file size <= 1.0 MB (1,048,576 bytes).
-  4. Semantic naming enforcement: rejects legacy opaque filenames matching
-     `(^|/)(cycle\\d+|tranche\\d+|diag_\\d+_\\d+|tmp_|temp_)` outside `.local/`.
-  5. Antigravity `.agents/hooks.json` integrity (when present): valid JSON object and
-     every referenced `../scripts/hooks/...` script exists on disk.
+Checks all tracked repository files (via `git ls-files`, with a filesystem walk
+fallback for temporary/non-git test directories) against permanent rules:
+  1. Zero tracked gitignored files (`git ls-files -ci --exclude-standard` empty).
+  2. Zero personal absolute paths, hostnames, or `file://` URIs in tracked text files.
+  3. Zero broken relative Markdown links or links to gitignored personal/AI paths.
+  4. Global `<= 1.0 MiB` (1,048,576 bytes) size cap on ALL tracked files.
+  5. Permanent semantic filename enforcement (bans `_v2`/`_v3`/`_final`/`_fixed`/
+     `_sprint`/`cycle*`/`tranche*`/`diag_*`/`tmp_*`/`wip_*`/`backup_*`).
+  6. Zero internal development jargon in `reports/*.md` and `docs/**/*.md`
+     (excluding immutable historical ADR records `0001..0005`).
+  7. `results/**/*.json` integrity: valid JSON, zero `None`/`NaN`/`Inf`
+     (strict `LEGACY_NULL_ALLOWED_JSONS` allowlist), zero `CONTENTION_DETECTED`
+     in `hardware_profile_b1_e2e.u1_certification`, and zero forbidden GT metadata
+     in `results/manifests/*.json` inference payloads.
+  8. 100% disk-to-index synchronization for `results/README.md` and
+     `docs/decisions/README.md`.
 
-Exits 0 with a summary when clean, or 1 with exact `file:line` violations.
+Exits 0 when clean, or 1 with exact `file:line` violations.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import math
 import os
 import re
+import subprocess
 import sys
-from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 from urllib.parse import unquote
 
-try:
-    from avbench.core.invariants import assert_no_null_or_nonfinite
-except ImportError:  # pragma: no cover - fallback when invoked without editable install
-
-    def assert_no_null_or_nonfinite(obj: Any, path: str = "root", *, allow_none: bool = False) -> None:
-        if obj is None:
-            if not allow_none:
-                raise AssertionError(f"NULL METRIC VIOLATION at '{path}': value is None.")
-            return
-        if isinstance(obj, float):
-            if math.isnan(obj) or math.isinf(obj):
-                raise AssertionError(f"NON-FINITE METRIC VIOLATION at '{path}': value is {obj}.")
-        elif isinstance(obj, Mapping):
-            for k, v in obj.items():
-                assert_no_null_or_nonfinite(v, f"{path}.{k}", allow_none=allow_none)
-        elif isinstance(obj, (list, tuple)):
-            for idx, v in enumerate(obj):
-                assert_no_null_or_nonfinite(v, f"{path}[{idx}]", allow_none=allow_none)
-
-
-MAX_RESULT_JSON_BYTES = 1_048_576  # 1.0 MB
+from avbench.core.invariants import (
+    LEGACY_NULL_ALLOWED_JSONS,
+    MAX_RESULT_JSON_BYTES,
+    U1Certification,
+    assert_no_forbidden_metadata,
+    assert_no_null_or_nonfinite,
+)
 
 EXCLUDED_DIRS = frozenset(
     {
         ".local",
+        ".agents",
+        ".claude",
+        ".cursor",
+        ".windsurf",
         ".git",
         "__pycache__",
         ".pytest_cache",
@@ -68,13 +57,14 @@ EXCLUDED_DIRS = frozenset(
         "node_modules",
         "build",
         "dist",
+        "assets",
+        "checkpoints",
     }
 )
 
-TEXT_CHECK_EXTENSIONS = frozenset({".md", ".py", ".json", ".yml", ".yaml", ".toml"})
-TEXT_CHECK_FILENAMES = frozenset({"Makefile"})
+TEXT_CHECK_EXTENSIONS = frozenset({".md", ".py", ".json", ".yml", ".yaml", ".toml", ".sh"})
+TEXT_CHECK_FILENAMES = frozenset({"Makefile", "pre-commit"})
 
-# Files that legitimately contain the regex pattern literals for Rule 1
 PERSONAL_PATH_SELF_EXEMPT = frozenset(
     {
         "scripts/check_repo_hygiene.py",
@@ -82,21 +72,51 @@ PERSONAL_PATH_SELF_EXEMPT = frozenset(
     }
 )
 
+# Generic personal path / workstation / URI pattern (zero hardcoded personal usernames)
 PERSONAL_PATH_PATTERN = re.compile(
-    r"(/Users/|/home/george|file:///|C:\\{1,2}Users\\{1,2})",
+    r"(/Users/[A-Za-z0-9._-]+/|/home/[A-Za-z0-9._-]+/|file:///|C:\\{1,2}Users\\{1,2}|"
+    r"~/active-vision-exp|\blab-pro6000\b|\bhmi-pro6000\b)",
     re.IGNORECASE,
 )
 
-LEGACY_NAME_PATTERN = re.compile(
-    r"(^|/)(cycle\d+|tranche\d+|diag_\d+_\d+|tmp_|temp_)",
+# Semantic filename ban on tracked source, benchmark, result, report, script, and test files
+SEMANTIC_NAME_CHECK_ROOTS = ("benchmarks/", "results/", "reports/", "scripts/", "src/", "tests/")
+OPAQUE_NAME_PATTERN = re.compile(
+    r"(^|/)(cycle\d+|tranche\w*|diag_\w*|tmp_|temp_|wip_|backup_)"
+    r"|(_v\d+|_sprint|_final|_fixed)(?=\.[^/]+$|$)",
     re.IGNORECASE,
 )
 
-# Matches standard markdown links [text](target) and image links ![alt](target)
+# Internal development jargon banned from reports/ and active docs/
+INTERNAL_JARGON_PATTERN = re.compile(
+    r"(\bTranche\s+1[ABC]\b|\bverifier-1[abc]\b|\bAUDIT2-P\d+\b|\bNEW-P0-\d+\b|"
+    r"\bCharter\s+v[45]\.[01]\b)",
+    re.IGNORECASE,
+)
+IMMUTABLE_HISTORICAL_ADRS = frozenset(
+    {
+        "docs/decisions/0001-problem-first-reset-over-cmsi.md",
+        "docs/decisions/0002-six-axis-forensic-protocol.md",
+        "docs/decisions/0003-avbench-hybrid-plugin-architecture.md",
+        "docs/decisions/0004-coding-agent-harness-architecture.md",
+        "docs/decisions/0005-shared-gpu-quiescence-and-yield-protocol.md",
+    }
+)
+
+FORBIDDEN_PERSONAL_LINK_PREFIXES = (
+    ".local/",
+    ".agents/",
+    ".claude/",
+    ".cursor/",
+    ".windsurf/",
+)
+FORBIDDEN_PERSONAL_LINK_NAMES = frozenset(
+    {".local", ".agents", ".claude", ".cursor", ".windsurf", "AGENTS.md", "CLAUDE.md"}
+)
+
 MD_LINK_PATTERN = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
 INLINE_CODE_PATTERN = re.compile(r"`[^`]*`")
 FENCE_PATTERN = re.compile(r"^\s*(`{3,}|~{3,})")
-HOOK_SCRIPT_REF_PATTERN = re.compile(r"\.\./scripts/hooks/[A-Za-z0-9_.-]+")
 
 
 @dataclass(frozen=True)
@@ -115,24 +135,75 @@ def _is_excluded_dir(name: str) -> bool:
     return name in EXCLUDED_DIRS or name.startswith(".venv") or name.endswith(".egg-info")
 
 
+def _is_git_repo(root: Path) -> bool:
+    return (root / ".git").exists()
+
+
 def _iter_repo_files(root: Path) -> list[Path]:
-    files: list[Path] = []
+    if _is_git_repo(root):
+        try:
+            proc = subprocess.run(
+                ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+                cwd=str(root),
+                check=True,
+                capture_output=True,
+            )
+            entries = sorted({e.decode("utf-8", errors="replace") for e in proc.stdout.split(b"\0") if e})
+            files = [root / rel for rel in entries if (root / rel).is_file()]
+            return files
+        except (OSError, subprocess.SubprocessError):
+            pass
+
+    files = []
     for dirpath, dirnames, filenames in os.walk(root):
-        rel_dir = Path(dirpath).relative_to(root).as_posix()
         dirnames[:] = sorted(d for d in dirnames if not _is_excluded_dir(d))
-
-        if rel_dir == ".agents":
-            dirnames[:] = [d for d in dirnames if d == "skills"]
-            filenames = [f for f in filenames if f == "hooks.json"]
-        elif rel_dir == ".agents/skills":
-            dirnames[:] = [d for d in dirnames if d.startswith("avbench-")]
-            filenames = []
-
         for fname in sorted(filenames):
-            if fname == ".DS_Store":
+            if fname in (".DS_Store", "AGENTS.md", "CLAUDE.md"):
                 continue
             files.append(Path(dirpath) / fname)
     return files
+
+
+def _check_tracked_gitignored(root: Path) -> list[HygieneViolation]:
+    if not _is_git_repo(root):
+        return []
+    try:
+        proc = subprocess.run(
+            ["git", "ls-files", "-ci", "--exclude-standard"],
+            cwd=str(root),
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return []
+    violations: list[HygieneViolation] = []
+    for line in proc.stdout.splitlines():
+        rel = line.strip()
+        if rel:
+            violations.append(
+                HygieneViolation(
+                    "GITIGNORE_VIOLATION",
+                    rel,
+                    None,
+                    "file is tracked by git despite matching .gitignore (untrack via `git rm --cached`)",
+                )
+            )
+    return violations
+
+
+def _check_file_size(path: Path, rel_posix: str) -> list[HygieneViolation]:
+    size = path.stat().st_size
+    if size > MAX_RESULT_JSON_BYTES:
+        return [
+            HygieneViolation(
+                "FILE_SIZE_LIMIT",
+                rel_posix,
+                None,
+                f"tracked file size {size} bytes exceeds 1.0 MiB limit ({MAX_RESULT_JSON_BYTES} bytes)",
+            )
+        ]
+    return []
 
 
 def _check_personal_paths(path: Path, rel_posix: str) -> list[HygieneViolation]:
@@ -155,7 +226,31 @@ def _check_personal_paths(path: Path, rel_posix: str) -> list[HygieneViolation]:
                     "PERSONAL_PATH",
                     rel_posix,
                     lineno,
-                    f"forbidden personal/local absolute path token '{match.group(0)}'",
+                    f"forbidden personal/local absolute path or hostname token '{match.group(0)}'",
+                )
+            )
+    return violations
+
+
+def _check_internal_jargon(path: Path, rel_posix: str) -> list[HygieneViolation]:
+    if path.suffix.lower() != ".md":
+        return []
+    if not (rel_posix.startswith("reports/") or rel_posix.startswith("docs/")):
+        return []
+    if rel_posix in IMMUTABLE_HISTORICAL_ADRS:
+        return []
+
+    violations: list[HygieneViolation] = []
+    text = path.read_text(encoding="utf-8", errors="replace")
+    for lineno, line in enumerate(text.splitlines(), start=1):
+        match = INTERNAL_JARGON_PATTERN.search(line)
+        if match:
+            violations.append(
+                HygieneViolation(
+                    "INTERNAL_JARGON",
+                    rel_posix,
+                    lineno,
+                    f"forbidden internal jargon '{match.group(0)}' in tracked documentation",
                 )
             )
     return violations
@@ -166,10 +261,8 @@ def _clean_md_target(raw_target: str) -> str:
     if target.startswith("<") and ">" in target:
         target = target[1 : target.index(">")].strip()
     else:
-        # Strip optional title after whitespace, e.g., `path/to/file.md "Title"`
         parts = target.split()
         target = parts[0] if parts else ""
-    # Strip anchor fragment
     if "#" in target:
         target = target.split("#", 1)[0]
     return unquote(target).strip()
@@ -180,12 +273,11 @@ def _is_forbidden_link_target(resolved: Path, root: Path) -> str | None:
         rel_target = resolved.relative_to(root).as_posix()
     except ValueError:
         return None
-    if rel_target == ".local" or rel_target.startswith(".local/"):
-        return f"forbidden link to gitignored local path '{rel_target}'"
-    if rel_target == ".agents" or rel_target.startswith(".agents/"):
-        if rel_target == ".agents/hooks.json" or rel_target.startswith(".agents/skills/avbench-"):
-            return None
-        return f"forbidden link to gitignored personal agent path '{rel_target}'"
+    if resolved.name in FORBIDDEN_PERSONAL_LINK_NAMES or rel_target in FORBIDDEN_PERSONAL_LINK_NAMES:
+        return f"forbidden link to gitignored personal/AI path '{rel_target}'"
+    for prefix in FORBIDDEN_PERSONAL_LINK_PREFIXES:
+        if rel_target.startswith(prefix):
+            return f"forbidden link to gitignored personal/AI path '{rel_target}'"
     return None
 
 
@@ -218,7 +310,6 @@ def _check_markdown_links(path: Path, rel_posix: str, root: Path) -> list[Hygien
         if in_fence:
             continue
 
-        # Strip inline code spans before scanning for markdown links
         cleaned_line = INLINE_CODE_PATTERN.sub("", line)
         for m in MD_LINK_PATTERN.finditer(cleaned_line):
             raw = m.group(1).strip()
@@ -259,114 +350,132 @@ def _check_result_json(path: Path, rel_posix: str) -> list[HygieneViolation]:
         return []
 
     violations: list[HygieneViolation] = []
-    size = path.stat().st_size
-    if size > MAX_RESULT_JSON_BYTES:
-        violations.append(
-            HygieneViolation(
-                "RESULT_JSON_SIZE",
-                rel_posix,
-                None,
-                f"file size {size} bytes exceeds 1.0 MB limit ({MAX_RESULT_JSON_BYTES} bytes)",
-            )
-        )
-
     try:
         with path.open("r", encoding="utf-8") as fh:
-            data = json.load(fh)
+            data: Any = json.load(fh)
     except Exception as exc:
         violations.append(HygieneViolation("RESULT_JSON_PARSE", rel_posix, None, f"invalid JSON: {exc}"))
         return violations
 
     try:
-        assert_no_null_or_nonfinite(data, path=rel_posix, allow_none=True)
+        assert_no_null_or_nonfinite(data, path=rel_posix, allow_none=(path.name in LEGACY_NULL_ALLOWED_JSONS))
     except AssertionError as exc:
         violations.append(HygieneViolation("RESULT_JSON_FINITE", rel_posix, None, str(exc)))
+
+    if isinstance(data, dict):
+        hw = data.get("hardware_profile_b1_e2e")
+        if isinstance(hw, dict) and hw.get("u1_certification") == U1Certification.CONTENTION_DETECTED.value:
+            violations.append(
+                HygieneViolation(
+                    "CONTENTION_U1",
+                    rel_posix,
+                    None,
+                    "hardware_profile_b1_e2e.u1_certification is CONTENTION_DETECTED",
+                )
+            )
+
+        if rel_posix.startswith("results/manifests/") and isinstance(data.get("benchmarks"), dict):
+            for bench_name, items in data["benchmarks"].items():
+                if not isinstance(items, list):
+                    continue
+                for idx, item in enumerate(items):
+                    if isinstance(item, dict) and isinstance(item.get("inference"), dict):
+                        try:
+                            assert_no_forbidden_metadata(item["inference"])
+                        except AssertionError as exc:
+                            violations.append(
+                                HygieneViolation(
+                                    "MANIFEST_LEAKAGE",
+                                    rel_posix,
+                                    None,
+                                    f"{bench_name}[{idx}].inference: {exc}",
+                                )
+                            )
+                            break
 
     return violations
 
 
 def _check_semantic_naming(rel_posix: str) -> list[HygieneViolation]:
-    match = LEGACY_NAME_PATTERN.search(rel_posix)
+    if not rel_posix.startswith(SEMANTIC_NAME_CHECK_ROOTS):
+        return []
+    match = OPAQUE_NAME_PATTERN.search(rel_posix)
     if match:
+        token = match.group(2) or match.group(3) or match.group(0)
         return [
             HygieneViolation(
-                "LEGACY_NAME",
+                "OPAQUE_NAME",
                 rel_posix,
                 None,
-                f"legacy opaque filename pattern '{match.group(2)}' is disallowed outside .local/",
+                f"opaque version/legacy filename token '{token}' is disallowed",
             )
         ]
     return []
 
 
-def _extract_hook_commands(obj: Any) -> list[str]:
-    commands: list[str] = []
-    if isinstance(obj, dict):
-        cmd = obj.get("command")
-        if isinstance(cmd, str):
-            commands.append(cmd)
-        for value in obj.values():
-            commands.extend(_extract_hook_commands(value))
-    elif isinstance(obj, list):
-        for item in obj:
-            commands.extend(_extract_hook_commands(item))
-    return commands
-
-
-def _check_hooks_json(root: Path) -> list[HygieneViolation]:
-    hooks_path = root / ".agents" / "hooks.json"
-    if not hooks_path.is_file():
-        return []
-
-    rel_posix = ".agents/hooks.json"
-    try:
-        data = json.loads(hooks_path.read_text(encoding="utf-8"))
-    except Exception as exc:
-        return [HygieneViolation("HOOKS_CONFIG", rel_posix, None, f"invalid JSON: {exc}")]
-
-    if not isinstance(data, dict):
-        return [HygieneViolation("HOOKS_CONFIG", rel_posix, None, "top-level hooks.json value must be a JSON object")]
-
+def _check_index_sync(root: Path, files: list[Path]) -> list[HygieneViolation]:
     violations: list[HygieneViolation] = []
-    seen_refs: set[str] = set()
-    for cmd in _extract_hook_commands(data):
-        for ref in HOOK_SCRIPT_REF_PATTERN.findall(cmd):
-            if ref in seen_refs:
-                continue
-            seen_refs.add(ref)
-            resolved = (hooks_path.parent / ref).resolve()
-            if not resolved.is_file():
-                violations.append(
-                    HygieneViolation(
-                        "HOOKS_CONFIG",
-                        rel_posix,
-                        None,
-                        f"referenced hook script '{ref}' does not exist on disk",
+    rel_set = [p.relative_to(root).as_posix() for p in files]
+
+    results_readme = root / "results" / "README.md"
+    if results_readme.is_file():
+        text = results_readme.read_text(encoding="utf-8", errors="replace")
+        for rel in rel_set:
+            if rel.startswith("results/") and rel.endswith(".json"):
+                short = rel.removeprefix("results/")
+                if short not in text and Path(rel).name not in text:
+                    violations.append(
+                        HygieneViolation(
+                            "INDEX_SYNC",
+                            "results/README.md",
+                            None,
+                            f"artifact '{rel}' is missing from results/README.md",
+                        )
                     )
-                )
+
+    decisions_readme = root / "docs" / "decisions" / "README.md"
+    if decisions_readme.is_file():
+        text = decisions_readme.read_text(encoding="utf-8", errors="replace")
+        for rel in rel_set:
+            if rel.startswith("docs/decisions/") and rel.endswith(".md") and Path(rel).name != "README.md":
+                fname = Path(rel).name
+                if fname not in text:
+                    violations.append(
+                        HygieneViolation(
+                            "INDEX_SYNC",
+                            "docs/decisions/README.md",
+                            None,
+                            f"ADR '{rel}' is missing from docs/decisions/README.md",
+                        )
+                    )
+
     return violations
 
 
 def check_repo_hygiene(root: str | Path) -> tuple[list[HygieneViolation], int]:
-    """Run all Gate 4 hygiene checks across `root`. Returns `(violations, files_checked)`."""
+    """Run all repository hygiene checks across `root`. Returns `(violations, files_checked)`."""
     root_path = Path(root).resolve()
     files = _iter_repo_files(root_path)
     violations: list[HygieneViolation] = []
 
+    violations.extend(_check_tracked_gitignored(root_path))
+
     for path in files:
         rel_posix = path.relative_to(root_path).as_posix()
+        violations.extend(_check_file_size(path, rel_posix))
         violations.extend(_check_semantic_naming(rel_posix))
         violations.extend(_check_personal_paths(path, rel_posix))
+        violations.extend(_check_internal_jargon(path, rel_posix))
         violations.extend(_check_markdown_links(path, rel_posix, root_path))
         violations.extend(_check_result_json(path, rel_posix))
 
-    violations.extend(_check_hooks_json(root_path))
+    violations.extend(_check_index_sync(root_path, files))
 
     return violations, len(files)
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Gate 4 repository hygiene and results integrity enforcer.")
+    parser = argparse.ArgumentParser(description="Repository hygiene and results integrity enforcer.")
     parser.add_argument(
         "--root",
         default=".",

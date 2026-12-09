@@ -1,0 +1,117 @@
+{
+  "experiment_id": "P2-00-v3-phase1-parity-verification",
+  "schema_version": "p2_00_v3_parity.0",
+  "timestamp_utc": "2026-12-09T06:00:53.550981+00:00",
+  "manifest_v2": "results/manifests/vlm_balanced_canonical.json",
+  "provenance": {
+    "deepeyes": [
+      "IMAGE_LABEL"
+    ],
+    "seal": [
+      "GT_BBOX",
+      "IMAGE_LABEL"
+    ],
+    "avit_probe": [
+      "IMAGE_LABEL"
+    ]
+  },
+  "passive_baseline": {
+    "qwen_hr4k_v2_native_acc_pct": 73.5,
+    "llava_hr4k_v2_native_acc_pct": 64.0
+  },
+  "fixed_T": {
+    "deepeyes_vstar_448_only_acc_pct": 44.5,
+    "seal_vstar_t0_expand2square_acc_pct": 42.41,
+    "avit_ade20k_t1_miou_pct": 36.43
+  },
+  "chance_floor": 0.25,
+  "parity_deepeyes": {
+    "model_id": "ChenShawn/DeepEyes-7B",
+    "u2_true_448px_relocalization_vstar": {
+      "n": 191,
+      "zoom_trigger_rate_at_448_pct": 99.48,
+      "acc_448_only_pct": 44.5,
+      "acc_448_upsampled_0newpx_pct": 47.12,
+      "acc_448_native_crop_pct": 50.26,
+      "unified_u2_net_gain": {
+        "total_gap_pp": 5.76,
+        "net_gain_pp": 2.62,
+        "net_gain_ratio": 0.454861
+      },
+      "cot_fixed_regex_parse_rate_pct": 16.23
+    },
+    "nocot_direct_logit_calibration_manifest_v2": {
+      "hrbench_4k_v2": {
+        "n": 200,
+        "acc_pct": 74.5,
+        "ece_10bin": 0.10227
+      },
+      "pope_v2": {
+        "n": 300,
+        "acc_pct": 90.0,
+        "ece_10bin": 0.05733,
+        "absent_fp_pct": 0.67,
+        "auroc": 0.965111
+      },
+      "vstar_absent_stress_v2": {
+        "n": 200,
+        "acc_pct": 85.0,
+        "ece_10bin": 0.108879,
+        "absent_fp_pct": 5.0,
+        "auroc": 0.9441
+      }
+    }
+  },
+  "parity_seal": {
+    "model_id": "craigwu/seal_vqa_7b",
+    "t0_expand2square_parity": {
+      "vstar_bench": {
+        "n": 191,
+        "t0_raw_img_acc_pct": 42.93,
+        "t0_expand2square_acc_pct": 42.41,
+        "mcnemar_expand2square_vs_raw": {
+          "n": 191,
+          "acc_a_pct": 42.4084,
+          "acc_b_pct": 42.9319,
+          "delta_pp": -0.5236,
+          "a_only_correct": 5,
+          "b_only_correct": 6,
+          "n_discordant": 11,
+          "p_value": 1.0
+        }
+      },
+      "hrbench_4k_v2": {
+        "n": 200,
+        "t0_raw_img_acc_pct": 30.5,
+        "t0_expand2square_acc_pct": 30.5,
+        "mcnemar_expand2square_vs_raw": {
+          "n": 200,
+          "acc_a_pct": 30.5,
+          "acc_b_pct": 30.5,
+          "delta_pp": 0.0,
+          "a_only_correct": 2,
+          "b_only_correct": 2,
+          "n_discordant": 4,
+          "p_value": 1.0
+        }
+      }
+    }
+  },
+  "parity_avit": {
+    "model_id": "Small-ML/aViT (avit_dinov2_vitb14_reg_512.pt)",
+    "probe_config": "LN+Drop(0.1)+BN2d+Conv1x1, ScaleJitter[0.5,2.0]+hflip, lr=0.003, wd=1e-4, sup T=(1,4,8,16)",
+    "epochs": 16,
+    "n_train": 20210,
+    "n_val": 2000,
+    "train_wall_sec": 13991.33,
+    "projected_full_16ep_min": 233.19,
+    "ade20k_val_miou_pct": {
+      "T1": 36.43,
+      "T4": 41.74,
+      "T8": 43.18,
+      "T16": 44.27
+    }
+  },
+  "u1_certification": "TIER1_FUNCTIONAL_ONLY",
+  "hardware_profile_note": "Functional accuracy and calibration parity verification across DeepEyes-7B, V*/SEAL, and aViT; dedicated B=1 E2E latency/energy profiles are audited in the corresponding Phase 1 artifacts."
+}

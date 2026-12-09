@@ -1,0 +1,30 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-json
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.9.0
+    hooks:
+      - id: ruff
+        files: ^(src|tests|scripts|benchmarks/phase2)/
+      - id: ruff-format
+        files: ^(src|tests|scripts|benchmarks/phase2)/
+
+  - repo: local
+    hooks:
+      - id: check-repo-hygiene
+        name: Repository hygiene gate
+        entry: python3 scripts/check_repo_hygiene.py
+        language: system
+        pass_filenames: false
+      - id: avbench-check
+        name: Verify results/**/*.json integrity
+        entry: avbench check
+        language: system
+        pass_filenames: false

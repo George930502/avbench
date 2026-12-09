@@ -9,12 +9,15 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from avbench.adapters.base import list_adapters
-from avbench.benchmarks.manifest import resolve_data_root
-from avbench.core.invariants import assert_no_null_or_nonfinite
-
-VERSION = "0.1.0"
-MAX_RESULT_JSON_BYTES = 1_048_576  # 1.0 MB
+from avbench import __version__ as VERSION
+from avbench.adapters.base import discover_entry_point_adapters, list_adapters
+from avbench.core.invariants import (
+    LEGACY_NULL_ALLOWED_JSONS,
+    MAX_RESULT_JSON_BYTES,
+    U1Certification,
+    assert_no_null_or_nonfinite,
+)
+from avbench.datasets.manifest import resolve_data_root
 
 
 def _iter_result_jsons(results_dir: Path, *, include_manifests: bool = False) -> list[Path]:
@@ -39,7 +42,10 @@ def _extract_summary_note(data: dict[str, Any]) -> str:
         if isinstance(m, dict) and "accuracy" in m:
             return f"acc={float(m['accuracy']) * 100:.1f}%"
     if "chance_floor" in data and isinstance(data["chance_floor"], (int, float)):
-        return f"chance={float(data['chance_floor']):.3f}"
+        cf = float(data["chance_floor"])
+        # Phase 2 JSONs store fractional chance_floor (0.25 / 0.5); Phase 1 dedicated JSONs store percent (0.1% / 0.667% / 35.995%)
+        cf_pct = cf * 100.0 if cf in (0.25, 0.5) else cf
+        return f"chance={cf_pct:.2f}%" if cf_pct < 1.0 else f"chance={cf_pct:.1f}%"
     if "backbones" in data and isinstance(data["backbones"], dict):
         return f"backbones={len(data['backbones'])}"
     if "configurations" in data and isinstance(data["configurations"], (dict, list)):
@@ -48,6 +54,7 @@ def _extract_summary_note(data: dict[str, Any]) -> str:
 
 
 def _cmd_info(args: argparse.Namespace) -> int:
+    discover_entry_point_adapters()
     results_dir = Path(args.results_dir)
     result_files = _iter_result_jsons(results_dir, include_manifests=False)
     manifest_files = (
@@ -83,7 +90,7 @@ def _cmd_check(args: argparse.Namespace) -> int:
             failures.append(f"{path}: invalid JSON ({exc})")
             continue
         try:
-            assert_no_null_or_nonfinite(data, path=str(path), allow_none=True)
+            assert_no_null_or_nonfinite(data, path=str(path), allow_none=(path.name in LEGACY_NULL_ALLOWED_JSONS))
         except AssertionError as exc:
             failures.append(f"{path}: {exc}")
 
@@ -112,10 +119,30 @@ def _cmd_leaderboard(args: argparse.Namespace) -> int:
         try:
             with path.open("r", encoding="utf-8") as fh:
                 data = json.load(fh)
-            assert_no_null_or_nonfinite(data, allow_none=True)
-            status = "PASS"
-            ms_img = _extract_hw_field(data, "ms_per_image")
-            j_img = _extract_hw_field(data, "joules_per_image")
+            assert_no_null_or_nonfinite(data, allow_none=(path.name in LEGACY_NULL_ALLOWED_JSONS))
+            hw = data.get("hardware_profile_b1_e2e")
+            hw_cert = hw.get("u1_certification") if isinstance(hw, dict) else None
+            top_cert = data.get("u1_certification")
+            if hw_cert == U1Certification.CONTENTION_DETECTED.value:
+                status = "UNVERIFIED-U1"
+                ms_img = "CONTAM"
+                j_img = "CONTAM"
+            elif not isinstance(hw, dict) and top_cert == U1Certification.TIER1_FUNCTIONAL_ONLY.value:
+                status = "TIER1"
+                ms_img = "-"
+                j_img = "-"
+            elif isinstance(hw, dict) and hw_cert == U1Certification.QUIESCENT_CERTIFIED.value:
+                status = "PASS"
+                ms_img = _extract_hw_field(data, "ms_per_image")
+                j_img = _extract_hw_field(data, "joules_per_image")
+            elif isinstance(hw, dict):
+                status = "LEGACY"
+                ms_img = _extract_hw_field(data, "ms_per_image")
+                j_img = _extract_hw_field(data, "joules_per_image")
+            else:
+                status = "LEGACY"
+                ms_img = "-"
+                j_img = "-"
             summary = _extract_summary_note(data)
         except Exception:
             status = "INVALID"

@@ -2,7 +2,7 @@
   "metadata": {
     "diagnostic": "Cycle 2.5 Diag-C: CanViT Internal Write-0/1/2 Norm Anatomy, Low-Overhead Internal Damping & Honest Strict No-Revisit ADE20K Where Ceiling",
     "timestamp_utc": "2026-12-04T19:12:41Z",
-    "host": "hmi-pro6000-BrainSphere-P150-F10",
+    "host": "rtx-pro-6000-workstation",
     "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
     "compute_capability": "12.0",
     "torch_version": "2.11.0+cu128",

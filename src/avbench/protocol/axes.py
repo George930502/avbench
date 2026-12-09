@@ -33,7 +33,7 @@ def _is_correct(output: AdapterOutput, gt: AuditGroundTruth) -> bool:
 
 
 class SixAxisEvaluator:
-    """Reusable evaluator for axes U2, U3, U4, and U5 of the Charter v4.0 protocol."""
+    """Reusable evaluator for axes U2, U3, U4, and U5 of the Six-Axis protocol."""
 
     @staticmethod
     def evaluate_u2_accuracy(
@@ -48,7 +48,7 @@ class SixAxisEvaluator:
             raise ValueError(f"Length mismatch: outputs ({len(outputs)}) vs ground_truths ({len(ground_truths)})")
 
         n = len(outputs)
-        correct_flags = [1 if _is_correct(o, g) else 0 for o, g in zip(outputs, ground_truths)]
+        correct_flags = [1 if _is_correct(o, g) else 0 for o, g in zip(outputs, ground_truths, strict=True)]
         confidences = [float(o.confidence) for o in outputs]
 
         acc = float(sum(correct_flags) / n) if n > 0 else 0.0
@@ -70,7 +70,7 @@ class SixAxisEvaluator:
             if len(categories) != n:
                 raise ValueError(f"Length mismatch: categories ({len(categories)}) vs outputs ({n})")
             by_cat: dict[str, list[int]] = defaultdict(list)
-            for cat, c in zip(categories, correct_flags):
+            for cat, c in zip(categories, correct_flags, strict=True):
                 by_cat[cat].append(c)
             for cat, vals in sorted(by_cat.items()):
                 metrics[f"acc_{cat}"] = float(sum(vals) / len(vals)) if vals else 0.0
@@ -90,8 +90,8 @@ class SixAxisEvaluator:
 
         n = len(outputs)
         present_labels = [1 if g.is_target_present else 0 for g in ground_truths]
-        confidences = [float(o.confidence) for o in outputs]
-        auroc_presence = compute_auroc(confidences, present_labels)
+        presence_scores = [float(o.resolved_presence_score) for o in outputs]
+        auroc_presence = compute_auroc(presence_scores, present_labels)
 
         absent_indices = [i for i, g in enumerate(ground_truths) if not g.is_target_present]
         present_indices = [i for i, g in enumerate(ground_truths) if g.is_target_present]
@@ -115,7 +115,7 @@ class SixAxisEvaluator:
         # Dual-object spatial hit (for samples with >= 2 GT boxes) and any-object hit (for samples with >= 1 GT box)
         single_or_multi_hits: list[float] = []
         dual_all_hits: list[int] = []
-        for out, gt in zip(outputs, ground_truths):
+        for out, gt in zip(outputs, ground_truths, strict=True):
             gt_boxes = gt.bboxes_xyxy
             if not gt_boxes:
                 continue
@@ -156,9 +156,9 @@ class SixAxisEvaluator:
 
         step1_correct = [
             _normalize_answer(o.resolved_initial_prediction) == _normalize_answer(g.answer)
-            for o, g in zip(outputs, ground_truths)
+            for o, g in zip(outputs, ground_truths, strict=True)
         ]
-        final_correct = [_is_correct(o, g) for o, g in zip(outputs, ground_truths)]
+        final_correct = [_is_correct(o, g) for o, g in zip(outputs, ground_truths, strict=True)]
         trans = compute_trajectory_transitions(step1_correct, final_correct)
 
         n = len(outputs)
@@ -178,9 +178,9 @@ class SixAxisEvaluator:
         if not (len(clean_outputs) == len(target_masked_outputs) == len(random_masked_outputs) == n):
             raise ValueError("All output sequences and ground_truths must have equal length.")
 
-        clean_corr = [_is_correct(o, g) for o, g in zip(clean_outputs, ground_truths)]
-        target_corr = [_is_correct(o, g) for o, g in zip(target_masked_outputs, ground_truths)]
-        random_corr = [_is_correct(o, g) for o, g in zip(random_masked_outputs, ground_truths)]
+        clean_corr = [_is_correct(o, g) for o, g in zip(clean_outputs, ground_truths, strict=True)]
+        target_corr = [_is_correct(o, g) for o, g in zip(target_masked_outputs, ground_truths, strict=True)]
+        random_corr = [_is_correct(o, g) for o, g in zip(random_masked_outputs, ground_truths, strict=True)]
 
         clean_acc = float(sum(clean_corr) / n) if n > 0 else 0.0
         target_acc = float(sum(target_corr) / n) if n > 0 else 0.0

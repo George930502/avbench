@@ -1,4 +1,4 @@
-"""Reusable Zero-Defect Verification Harness for Active-Vision Experiments (Charter v4.0).
+"""Reusable Zero-Defect Verification Harness for Active-Vision Experiments.
 
 Import these guards inside every evaluation/experiment script BEFORE saving or citing results,
 and run `pytest tests/test_invariants.py` to verify all four automated scientific-integrity gates.
@@ -15,6 +15,14 @@ from enum import Enum
 from typing import Any
 
 import numpy as np
+
+MAX_RESULT_JSON_BYTES: int = 1_048_576  # 1.0 MiB
+LEGACY_NULL_ALLOWED_JSONS: frozenset[str] = frozenset(
+    {
+        "canvit_repeat_crop_anatomy.json",
+        "canvit_write_leakage_anatomy.json",
+    }
+)
 
 # ---------------------------------------------------------------------------
 # Gate 1: Strict Causality Perturbation Guard
@@ -62,6 +70,8 @@ def assert_strict_causality(
         noise = rng.normal(loc=0.0, scale=5.0 * scale, size=pert[:, t:].shape)
         if np.issubdtype(pert.dtype, np.floating):
             pert[:, t:] = pert[:, t:] + noise.astype(pert.dtype)
+        elif np.issubdtype(pert.dtype, np.bool_):
+            pert[:, t:] = rng.integers(0, 2, size=pert[:, t:].shape, dtype=np.int8).astype(bool)
         else:
             pert[:, t:] = rng.integers(0, 100, size=pert[:, t:].shape, dtype=pert.dtype)
 
@@ -84,10 +94,40 @@ def assert_strict_causality(
             )
         if not np.allclose(base_scores[:, :t], p_scores[:, :t], atol=atol, rtol=0.0):
             raise AssertionError(f"CAUSALITY VIOLATION at prefix t={t}: scores S_{{1:{t}}} depend on future steps.")
-        if not np.allclose(base_preds[:, :t], p_preds[:, :t], atol=atol, rtol=0.0):
+        preds_equal = (
+            np.allclose(base_preds[:, :t], p_preds[:, :t], atol=atol, rtol=0.0)
+            if np.issubdtype(base_preds.dtype, np.number)
+            else np.array_equal(base_preds[:, :t], p_preds[:, :t])
+        )
+        if not preds_equal:
             raise AssertionError(
                 f"CAUSALITY VIOLATION at prefix t={t}: predictions P_{{1:{t}}} depend on future steps."
             )
+
+    # Cross-sample batch-isolation check (Charter v5.1: perturbing sample 0 must not alter samples 1..N-1)
+    if arr.shape[0] >= 2:
+        pert_b = arr.copy()
+        if np.issubdtype(pert_b.dtype, np.floating):
+            pert_b[0] = pert_b[0] + rng.normal(loc=0.0, scale=5.0 * scale, size=pert_b[0].shape).astype(pert_b.dtype)
+        elif np.issubdtype(pert_b.dtype, np.bool_):
+            pert_b[0] = ~pert_b[0]
+        else:
+            pert_b[0] = pert_b[0] + rng.integers(1, 50, size=pert_b[0].shape, dtype=pert_b.dtype)
+        b_tau, b_scores, b_preds = policy_fn(pert_b)
+        b_tau = np.asarray(b_tau)
+        b_scores = np.asarray(b_scores)
+        b_preds = np.asarray(b_preds)
+        if not np.array_equal(base_tau[1:], b_tau[1:]):
+            raise AssertionError("BATCH LEAKAGE VIOLATION: stopping steps tau[1:] changed when perturbing sample 0.")
+        if not np.allclose(base_scores[1:], b_scores[1:], atol=atol, rtol=0.0):
+            raise AssertionError("BATCH LEAKAGE VIOLATION: scores[1:] changed when perturbing sample 0.")
+        batch_preds_equal = (
+            np.allclose(base_preds[1:], b_preds[1:], atol=atol, rtol=0.0)
+            if np.issubdtype(base_preds.dtype, np.number)
+            else np.array_equal(base_preds[1:], b_preds[1:])
+        )
+        if not batch_preds_equal:
+            raise AssertionError("BATCH LEAKAGE VIOLATION: predictions[1:] changed when perturbing sample 0.")
 
 
 # ---------------------------------------------------------------------------
@@ -169,7 +209,21 @@ def assert_cal_set_untouched(
 
 
 DEFAULT_FORBIDDEN_METADATA_KEYS = frozenset(
-    {"target_objects", "target_object", "bboxes", "bboxes_xywh", "bboxes_xyxy", "gt_mask", "bbox_grid_mask", "label"}
+    {
+        "target_objects",
+        "target_object",
+        "bboxes",
+        "bboxes_xywh",
+        "bboxes_xyxy",
+        "gt_mask",
+        "bbox_grid_mask",
+        "label",
+        "answer",
+        "gt_answer",
+        "ground_truth",
+        "is_target_present",
+        "queried_object",
+    }
 )
 
 
@@ -177,11 +231,25 @@ def assert_no_forbidden_metadata(
     payload: Mapping[str, Any],
     forbidden_keys: Iterable[str] = DEFAULT_FORBIDDEN_METADATA_KEYS,
 ) -> None:
-    """Ensure inference-time payloads never receive ground-truth annotation metadata."""
+    """Recursively ensure inference-time payloads never receive ground-truth annotation metadata."""
     forb = set(forbidden_keys)
-    leaked = sorted(k for k in payload if k in forb)
+    leaked: list[str] = []
+
+    def _scan(obj: Any, prefix: str) -> None:
+        if isinstance(obj, Mapping):
+            for k, v in obj.items():
+                k_str = str(k)
+                path = f"{prefix}.{k_str}" if prefix else k_str
+                if k_str in forb:
+                    leaked.append(path)
+                _scan(v, path)
+        elif isinstance(obj, (list, tuple)):
+            for idx, v in enumerate(obj):
+                _scan(v, f"{prefix}[{idx}]")
+
+    _scan(payload, "")
     if leaked:
-        raise AssertionError(f"GT METADATA LEAKAGE in inference payload: forbidden keys present: {leaked}")
+        raise AssertionError(f"GT METADATA LEAKAGE in inference payload: forbidden keys present: {sorted(leaked)}")
 
 
 # ---------------------------------------------------------------------------
@@ -233,12 +301,23 @@ def assert_no_null_or_nonfinite(obj: Any, path: str = "root", *, allow_none: boo
 # ---------------------------------------------------------------------------
 
 
+class U1Certification(str, Enum):
+    """Hardware-contention certification state for U1 latency/energy profiles."""
+
+    QUIESCENT_CERTIFIED = "QUIESCENT_CERTIFIED"
+    CONTENTION_DETECTED = "CONTENTION_DETECTED"
+    TIER1_FUNCTIONAL_ONLY = "TIER1_FUNCTIONAL_ONLY"
+    UNVERIFIED_LEGACY = "UNVERIFIED_LEGACY"
+
+
 def assert_complete_benchmark_report(
     report: Mapping[str, Any],
     *,
     require_b1_e2e: bool = True,
     require_fixed_t: bool = True,
     require_chance_floor: bool = True,
+    require_quiescent_u1: bool = False,
+    require_analytical_u1: bool = False,
 ) -> None:
     """Validate that an experiment result dictionary includes mandatory scientific-neutrality baselines."""
     assert_no_null_or_nonfinite(report)
@@ -246,8 +325,23 @@ def assert_complete_benchmark_report(
         raise AssertionError("ANALYTICAL COMPLETENESS VIOLATION: missing 'fixed_T' baseline.")
     if require_chance_floor and "chance_floor" not in report:
         raise AssertionError("ANALYTICAL COMPLETENESS VIOLATION: missing 'chance_floor' baseline.")
+    if require_analytical_u1:
+        proxies = report.get("analytical_u1_proxies")
+        if not isinstance(proxies, Mapping):
+            raise AssertionError("ANALYTICAL U1 VIOLATION: missing 'analytical_u1_proxies'.")
+        for key in ("mean_visual_tokens", "mean_forward_passes", "process_peak_vram_alloc_mb"):
+            if key not in proxies or float(proxies[key]) < 0.0:
+                raise AssertionError(f"ANALYTICAL U1 VIOLATION: invalid '{key}' in {proxies}.")
+    if report.get("u1_certification") == U1Certification.CONTENTION_DETECTED.value:
+        raise AssertionError("HARDWARE CONTAMINATION VIOLATION: top-level 'u1_certification' is CONTENTION_DETECTED.")
+    hw_maybe = report.get("hardware_profile_b1_e2e")
+    if isinstance(hw_maybe, Mapping) and hw_maybe.get("u1_certification") == U1Certification.CONTENTION_DETECTED.value:
+        raise AssertionError(
+            "HARDWARE CONTAMINATION VIOLATION: 'hardware_profile_b1_e2e' is stamped "
+            "CONTENTION_DETECTED and cannot be cited as valid U1."
+        )
     if require_b1_e2e:
-        hw = report.get("hardware_profile_b1_e2e")
+        hw = hw_maybe
         if not isinstance(hw, Mapping):
             raise AssertionError("HARDWARE COMPLETENESS VIOLATION: missing 'hardware_profile_b1_e2e'.")
         if not hw.get("includes_cpu_crop_and_io", False):
@@ -257,3 +351,34 @@ def assert_complete_benchmark_report(
         for key in ("ms_per_image", "joules_per_image"):
             if key not in hw or float(hw[key]) <= 0.0:
                 raise AssertionError(f"HARDWARE COMPLETENESS VIOLATION: invalid B=1 '{key}' in {hw}.")
+        if require_quiescent_u1:
+            cert = hw.get("u1_certification")
+            if cert != U1Certification.QUIESCENT_CERTIFIED.value:
+                raise AssertionError(
+                    f"QUIESCENCE CERTIFICATION VIOLATION: expected u1_certification="
+                    f"'{U1Certification.QUIESCENT_CERTIFIED.value}', got '{cert}'."
+                )
+            ext_comp = int(hw.get("external_compute_app_count_max", 1))
+            ext_gfx = int(hw.get("external_graphics_app_count_max", 1))
+            if ext_comp != 0 or ext_gfx != 0:
+                raise AssertionError(
+                    f"QUIESCENCE CERTIFICATION VIOLATION: external GPU processes detected "
+                    f"(compute={ext_comp}, graphics={ext_gfx})."
+                )
+            if "pre_slice_gpu_util_pct" in hw and float(hw["pre_slice_gpu_util_pct"]) > 2.0:
+                raise AssertionError(
+                    f"QUIESCENCE CERTIFICATION VIOLATION: pre_slice_gpu_util_pct={hw['pre_slice_gpu_util_pct']} > 2.0."
+                )
+            if "pre_slice_mem_util_pct" in hw and float(hw["pre_slice_mem_util_pct"]) > 2.0:
+                raise AssertionError(
+                    f"QUIESCENCE CERTIFICATION VIOLATION: pre_slice_mem_util_pct={hw['pre_slice_mem_util_pct']} > 2.0."
+                )
+            if "unexplained_vram_mb" in hw and float(hw["unexplained_vram_mb"]) > 1024.0:
+                raise AssertionError(
+                    f"QUIESCENCE CERTIFICATION VIOLATION: unexplained_vram_mb={hw['unexplained_vram_mb']} > 1024.0."
+                )
+            if "unexplained_vram_mb_max" in hw and float(hw["unexplained_vram_mb_max"]) > 1024.0:
+                raise AssertionError(
+                    f"QUIESCENCE CERTIFICATION VIOLATION: unexplained_vram_mb_max="
+                    f"{hw['unexplained_vram_mb_max']} > 1024.0."
+                )

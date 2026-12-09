@@ -4,6 +4,7 @@ from avbench.core.invariants import (
     DEFAULT_FORBIDDEN_METADATA_KEYS,
     ProvenanceRecord,
     SupervisionTag,
+    U1Certification,
     assert_cal_set_untouched,
     assert_complete_benchmark_report,
     assert_no_forbidden_metadata,
@@ -23,20 +24,33 @@ from avbench.core.metrics import (
     compute_mcnemar_exact,
     compute_trajectory_transitions,
 )
-from avbench.core.profiling import NVMLPowerMonitor, measure_b1_e2e_profile
+from avbench.core.profiling import (
+    EXIT_CODE_CONTENTION_YIELD,
+    GPUContentionError,
+    NVMLPowerMonitor,
+    check_gpu_quiescence,
+    measure_b1_e2e_profile,
+    release_cuda_memory,
+    yield_if_gpu_contended,
+)
 from avbench.core.schema import (
     AdapterOutput,
     AuditGroundTruth,
     AxisSummary,
     HardwareProfile,
     InferenceSample,
+    QuiescenceSnapshot,
     StepTrace,
 )
 
 __all__ = [
     "DEFAULT_FORBIDDEN_METADATA_KEYS",
+    "EXIT_CODE_CONTENTION_YIELD",
+    "GPUContentionError",
     "ProvenanceRecord",
+    "QuiescenceSnapshot",
     "SupervisionTag",
+    "U1Certification",
     "assert_cal_set_untouched",
     "assert_complete_benchmark_report",
     "assert_no_forbidden_metadata",
@@ -45,6 +59,7 @@ __all__ = [
     "assert_session_disjoint_splits",
     "assert_strict_causality",
     "assert_zero_bbox_claim",
+    "check_gpu_quiescence",
     "compute_auroc",
     "compute_brier",
     "compute_containment_xyxy",
@@ -55,6 +70,8 @@ __all__ = [
     "compute_trajectory_transitions",
     "NVMLPowerMonitor",
     "measure_b1_e2e_profile",
+    "release_cuda_memory",
+    "yield_if_gpu_contended",
     "AdapterOutput",
     "AuditGroundTruth",
     "AxisSummary",

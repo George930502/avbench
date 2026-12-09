@@ -2,7 +2,7 @@
   "audit_name": "phase1_tranche1b_vicrop_zoomeye",
   "charter_version": "v4.1",
   "environment": {
-    "hostname": "hmi-pro6000-BrainSphere-P150-F10",
+    "hostname": "rtx-pro-6000-workstation",
     "python": "3.12.3",
     "torch": "2.11.0+cu128",
     "transformers": "5.26.0",

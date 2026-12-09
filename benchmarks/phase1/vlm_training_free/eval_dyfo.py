@@ -66,7 +66,7 @@ _SCRIPT_DIR = Path(__file__).resolve().parent
 for _cand in (
     _SCRIPT_DIR.parent / "tests",
     _SCRIPT_DIR.parent.parent / "experiments" / "tests",
-    Path.home() / "active-vision-exp" / "tests",
+    _SCRIPT_DIR.parent.parent / "tests",
 ):
     if (_cand / "verify_scientific_invariants.py").exists():
         if str(_cand) not in sys.path:
@@ -1964,7 +1964,7 @@ def compute_u6_portability(backbones_dict: dict[str, Any]) -> dict[str, Any]:
 def get_remote_disk_gb() -> float:
     try:
         out = subprocess.check_output(
-            ["du", "-sb", str(Path.home() / "active-vision-exp")],
+            ["du", "-sb", os.environ.get("AVBENCH_DATA_ROOT", "./data")],
             text=True,
             timeout=15,
         )

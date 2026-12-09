@@ -61,7 +61,7 @@ from tqdm import tqdm
 from transformers import AutoModel
 
 # Ensure verify_scientific_invariants is importable both in local repo layout
-# (`experiments/scripts/` -> `experiments/tests/`) and remote layout (`~/active-vision-exp/scripts/` -> `../tests/`).
+# (`experiments/scripts/` -> `experiments/tests/`) and repository layout (`benchmarks/...` -> `tests/`).
 _TESTS_DIR = Path(__file__).resolve().parent.parent / "tests"
 if str(_TESTS_DIR) not in sys.path:
     sys.path.insert(0, str(_TESTS_DIR))
@@ -787,7 +787,7 @@ def main() -> None:
     set_seed(args.seed)
 
     if not torch.cuda.is_available():
-        raise RuntimeError("CUDA is required for lab-pro6000 passive crossover audit.")
+        raise RuntimeError("CUDA is required for the passive crossover audit.")
     device = torch.device("cuda:0")
     pynvml.nvmlInit()
 

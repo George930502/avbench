@@ -9,7 +9,7 @@
     "python": "3.12.3",
     "torch": "2.11.0+cu128",
     "transformers": "5.26.0",
-    "host": "hmi-pro6000-BrainSphere-P150-F10",
+    "host": "rtx-pro-6000-workstation",
     "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
     "idle_power_w": 8.85,
     "model_load_sec": 2.91,

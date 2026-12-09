@@ -2,7 +2,7 @@
   "experiment": "phase1_tranche1c_wave3_seal",
   "charter_version": "v4.1",
   "timestamp_utc": "2026-12-07T01:08:26.358354+00:00",
-  "host": "hmi-pro6000-BrainSphere-P150-F10",
+  "host": "rtx-pro-6000-workstation",
   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
   "torch_version": "2.11.0+cu128",
   "transformers_version": "4.34.1",

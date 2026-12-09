@@ -2,7 +2,7 @@
 
 - **狀態**：`Accepted`
 - **日期**：`2026-12-05`
-- **關聯文件**：[CHARTER.md](../CHARTER.md)｜[vlm_benchmark_manifest.json](../../results/manifests/vlm_benchmark_manifest.json)｜[axes.py](../../src/avbench/protocol/axes.py)
+- **關聯文件**：[CHARTER.md](../CHARTER.md)｜[vlm_phase1_frozen.json](../../results/manifests/vlm_phase1_frozen.json)｜[axes.py](../../src/avbench/protocol/axes.py)
 
 ---
 
@@ -22,7 +22,7 @@
    - **`U5`（因果忠實度與定位）**：推論後稽核 `Crop GT-BBox` 命中率（嚴禁洩漏至推論輸入）、反事實遮蔽（fixated vs area-matched random）與垂直平移追蹤（$\Delta y \in [-0.25, +0.25]$）。
    - **`U6`（跨骨幹零重調可移轉性）**：要求零訓練主動 VLM 以**完全相同之程式碼與超參數（zero per-backbone HP retuning）**，橫跨動態原生解析度家族（`Qwen/Qwen2.5-VL-7B-Instruct`）與 AnyRes 切片家族（`llava-hf/llava-onevision-qwen2-7b-ov-hf`）實測。
 2. **鎖定 1,091 圖確定性零洩漏基準清單（Canonical Manifest）**：
-   - 由 [prepare_vlm_benchmarks.py](../../benchmarks/phase1/prepare_vlm_benchmarks.py) 一次性生成 [results/manifests/vlm_benchmark_manifest.json](../../results/manifests/vlm_benchmark_manifest.json)，涵蓋 `V*Bench`（191）、`HR-Bench 4K`（400）、平衡 `POPE`（300，50/50）與平衡 `vstar_absent_stress`（200，100 存在＋100 跨類錯配缺席）。
+   - 由 [build_phase1_vlm_manifest.py](../../benchmarks/phase1/build_phase1_vlm_manifest.py) 一次性生成 [results/manifests/vlm_phase1_frozen.json](../../results/manifests/vlm_phase1_frozen.json)，涵蓋 `V*Bench`（191）、`HR-Bench 4K`（400）、平衡 `POPE`（300，50/50）與平衡 `vstar_absent_stress`（200，100 存在＋100 跨類錯配缺席）。
    - 所有樣本採相對路徑（經 `$AVBENCH_DATA_ROOT` 解析），並嚴格分離推論載荷與 `gt_audit_only` 欄位，由 `assert_no_forbidden_metadata` 執行期強制把關。
 
 ---

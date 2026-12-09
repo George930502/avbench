@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "avbench"
-version = "0.1.0"
+version = "0.2.0"
 description = "Scientific-Neutral Six-Axis Forensic Benchmark & Active-Vision Evaluation Harness"
 readme = "README.md"
 license = { text = "MIT" }
@@ -12,13 +12,15 @@ requires-python = ">=3.10"
 dependencies = [
     "numpy>=1.26.0",
     "pillow>=10.0.0",
-    "pyyaml>=6.0.1",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0.0",
     "ruff>=0.6.0",
+]
+viz = [
+    "matplotlib>=3.8.0",
 ]
 profiling = [
     "nvidia-ml-py>=12.535.0",
@@ -55,7 +57,7 @@ line-length = 120
 target-version = "py310"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "W"]
+select = ["E", "F", "I", "W", "B", "UP"]
 ignore = ["E501"]
 
 [tool.pytest.ini_options]

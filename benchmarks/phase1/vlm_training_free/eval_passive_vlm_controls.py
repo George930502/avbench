@@ -64,7 +64,7 @@ from tqdm import tqdm
 from transformers import AutoModelForImageTextToText, AutoProcessor
 
 # Ensure verify_scientific_invariants is importable both in local repo layout
-# (`experiments/scripts/` -> `experiments/tests/`) and remote layout (`~/active-vision-exp/scripts/` -> `../tests/`).
+# (`experiments/scripts/` -> `experiments/tests/`) and repository layout (`benchmarks/...` -> `tests/`).
 _TESTS_DIR = Path(__file__).resolve().parent.parent / "tests"
 if str(_TESTS_DIR) not in sys.path:
     sys.path.insert(0, str(_TESTS_DIR))

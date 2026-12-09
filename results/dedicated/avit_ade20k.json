@@ -2,7 +2,7 @@
   "metadata": {
     "audit_id": "phase1_tranche1a_avit",
     "timestamp_utc": "2026-12-05T11:03:26Z",
-    "host": "hmi-pro6000-BrainSphere-P150-F10",
+    "host": "rtx-pro-6000-workstation",
     "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
     "compute_capability": "12.0",
     "torch_version": "2.11.0+cu128",

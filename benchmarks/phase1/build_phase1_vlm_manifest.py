@@ -1,8 +1,8 @@
 """Materialize canonical, deterministic, zero-leakage Tranche 1B benchmarks & pre-download Qwen2.5-VL-7B.
 
-Runs on `lab-pro6000` (CPU-only, `CUDA_VISIBLE_DEVICES=""`) to:
+Runs on a workstation (CPU-only, `CUDA_VISIBLE_DEVICES=""`) to:
 1. Ensure lightweight Python dependencies (`accelerate`, `qwen_vl_utils`, `datasets`, `timm`, `einops`)
-   are installed in `~/active-vision-exp/.venv` under `flock $AVBENCH_DATA_ROOT/.venv.lock`.
+   are installed in the active `.venv` under `flock $AVBENCH_DATA_ROOT/.venv.lock`.
 2. Materialize `$AVBENCH_DATA_ROOT/datasets/tranche1b/` and
    `$AVBENCH_DATA_ROOT/datasets/tranche1b/manifest.json` covering:
    - `vstar_bench` (191 imgs from existing `datasets/vstar_bench`)
@@ -13,7 +13,7 @@ Runs on `lab-pro6000` (CPU-only, `CUDA_VISIBLE_DEVICES=""`) to:
    `gt_audit_only`, verifying every inference record via `assert_no_forbidden_metadata` and
    the entire manifest via `assert_no_null_or_nonfinite`.
 3. Pre-download `Qwen/Qwen2.5-VL-7B-Instruct` once into `HF_HOME=$AVBENCH_DATA_ROOT/hf_cache`
-   and verify `du -sh ~/active-vision-exp < 40 GB`.
+   and verify `du -sh $AVBENCH_DATA_ROOT < 40 GB`.
 """
 
 from __future__ import annotations
@@ -466,7 +466,7 @@ def main() -> None:
         "--exp-root",
         type=Path,
         default=Path(os.environ.get("AVBENCH_DATA_ROOT", "./data")),
-        help="Remote experiment root directory on lab-pro6000.",
+        help="Experiment data root directory (defaults to $AVBENCH_DATA_ROOT).",
     )
     parser.add_argument(
         "--skip-model-download",

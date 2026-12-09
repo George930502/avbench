@@ -3,20 +3,18 @@
 from avbench.adapters.base import (
     ADAPTER_REGISTRY,
     ActiveVisionAdapter,
+    discover_entry_point_adapters,
     get_adapter,
     list_adapters,
     register_adapter,
 )
-from avbench.benchmarks.manifest import BenchmarkManifest, load_benchmark_manifest, resolve_data_root
-from avbench.benchmarks.transforms import (
-    apply_counterfactual_mask,
-    apply_retokenization_upsample,
-    apply_vertical_shift,
-)
 from avbench.core.invariants import (
     DEFAULT_FORBIDDEN_METADATA_KEYS,
+    LEGACY_NULL_ALLOWED_JSONS,
+    MAX_RESULT_JSON_BYTES,
     ProvenanceRecord,
     SupervisionTag,
+    U1Certification,
     assert_cal_set_untouched,
     assert_complete_benchmark_report,
     assert_no_forbidden_metadata,
@@ -28,15 +26,27 @@ from avbench.core.invariants import (
 )
 from avbench.core.metrics import (
     compute_auroc,
+    compute_auroc_and_tpr_at_fpr,
     compute_brier,
     compute_containment_xyxy,
     compute_dual_object_hit,
     compute_ece,
     compute_iou_xyxy,
     compute_mcnemar_exact,
+    compute_mcnemar_summary,
     compute_trajectory_transitions,
+    compute_unified_u2_net_gain_ratio,
 )
-from avbench.core.profiling import NVMLPowerMonitor, measure_b1_e2e_profile
+from avbench.core.profiling import (
+    EXIT_CODE_CONTENTION_YIELD,
+    GPUContentionError,
+    NVMLPowerMonitor,
+    QuiescenceSnapshot,
+    check_gpu_quiescence,
+    measure_b1_e2e_profile,
+    release_cuda_memory,
+    yield_if_gpu_contended,
+)
 from avbench.core.schema import (
     AdapterOutput,
     AuditGroundTruth,
@@ -45,10 +55,16 @@ from avbench.core.schema import (
     InferenceSample,
     StepTrace,
 )
+from avbench.datasets.manifest import BenchmarkManifest, load_benchmark_manifest, resolve_data_root
+from avbench.datasets.transforms import (
+    apply_counterfactual_mask,
+    apply_retokenization_upsample,
+    apply_vertical_shift,
+)
 from avbench.protocol.axes import SixAxisEvaluator
 from avbench.protocol.runner import CheckpointRunner
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "__version__",
@@ -60,13 +76,19 @@ __all__ = [
     "BenchmarkManifest",
     "CheckpointRunner",
     "DEFAULT_FORBIDDEN_METADATA_KEYS",
+    "EXIT_CODE_CONTENTION_YIELD",
+    "GPUContentionError",
     "HardwareProfile",
     "InferenceSample",
+    "LEGACY_NULL_ALLOWED_JSONS",
+    "MAX_RESULT_JSON_BYTES",
     "NVMLPowerMonitor",
     "ProvenanceRecord",
+    "QuiescenceSnapshot",
     "SixAxisEvaluator",
     "StepTrace",
     "SupervisionTag",
+    "U1Certification",
     "apply_counterfactual_mask",
     "apply_retokenization_upsample",
     "apply_vertical_shift",
@@ -78,18 +100,25 @@ __all__ = [
     "assert_session_disjoint_splits",
     "assert_strict_causality",
     "assert_zero_bbox_claim",
+    "check_gpu_quiescence",
     "compute_auroc",
+    "compute_auroc_and_tpr_at_fpr",
     "compute_brier",
     "compute_containment_xyxy",
     "compute_dual_object_hit",
     "compute_ece",
     "compute_iou_xyxy",
     "compute_mcnemar_exact",
+    "compute_mcnemar_summary",
     "compute_trajectory_transitions",
+    "compute_unified_u2_net_gain_ratio",
+    "discover_entry_point_adapters",
     "get_adapter",
     "list_adapters",
     "load_benchmark_manifest",
     "measure_b1_e2e_profile",
     "register_adapter",
+    "release_cuda_memory",
     "resolve_data_root",
+    "yield_if_gpu_contended",
 ]

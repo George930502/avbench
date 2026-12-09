@@ -1,7 +1,7 @@
 {
   "metadata": {
     "timestamp_utc": "2026-12-03T22:05:53Z",
-    "host": "hmi-pro6000-BrainSphere-P150-F10",
+    "host": "rtx-pro-6000-workstation",
     "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
     "compute_capability": "12.0",
     "torch_version": "2.11.0+cu128",

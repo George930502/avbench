@@ -6,14 +6,21 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
-    name: Lint, Test & Repo Hygiene (Python ${{ matrix.python-version }})
+    name: Lint, Test & Hygiene (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.12"]
+        python-version: ["3.10", "3.12", "3.13"]
 
     steps:
       - name: Check out repository
@@ -27,17 +34,20 @@ jobs:
       - name: Set up Python ${{ matrix.python-version }}
         run: uv python install ${{ matrix.python-version }}
 
-      - name: Install avbench with dev dependencies
-        run: uv sync --python ${{ matrix.python-version }} --extra dev
+      - name: Verify uv.lock consistency
+        run: uv lock --check
 
-      - name: Lint with ruff
-        run: uv run --no-sync ruff check src tests scripts
+      - name: Install avbench with locked dev dependencies
+        run: uv sync --frozen --python ${{ matrix.python-version }} --extra dev
 
-      - name: Check formatting with ruff
-        run: uv run --no-sync ruff format --check src tests scripts
+      - name: Run full verification gate (make check)
+        run: make check
 
-      - name: Run unit tests with pytest
-        run: uv run --no-sync pytest -v
+      - name: Smoke-test avbench CLI
+        run: |
+          uv run --no-sync avbench info
+          uv run --no-sync avbench leaderboard
 
-      - name: Run repository hygiene gate
-        run: uv run --no-sync python scripts/check_repo_hygiene.py
+      - name: Build distribution wheel & sdist (Python 3.12)
+        if: matrix.python-version == '3.12'
+        run: uv build

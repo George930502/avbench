@@ -16,5 +16,13 @@ else
     RUFF="ruff"
 fi
 
-"$RUFF" check src tests scripts
+IGNORED_TRACKED=$(git ls-files -ci --exclude-standard)
+if [ -n "$IGNORED_TRACKED" ]; then
+    echo "[pre-commit] ERROR: Tracked files match .gitignore:" >&2
+    echo "$IGNORED_TRACKED" >&2
+    exit 1
+fi
+
+"$RUFF" check src tests scripts benchmarks/phase2
+"$RUFF" format --check src tests scripts benchmarks/phase2
 "$PYTHON" scripts/check_repo_hygiene.py

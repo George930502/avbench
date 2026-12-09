@@ -14,6 +14,7 @@ import pytest
 from avbench.core.invariants import (
     ProvenanceRecord,
     SupervisionTag,
+    U1Certification,
     assert_cal_set_untouched,
     assert_complete_benchmark_report,
     assert_no_forbidden_metadata,
@@ -72,6 +73,33 @@ def test_causality_rejects_1d_input_and_catches_noncausal_scores() -> None:
     with pytest.raises(AssertionError, match="scores"):
         assert_strict_causality(leaky_score_policy, x)
 
+    # Boolean array support + cross-sample batch-leakage guard (P1-6)
+    def causal_bool_policy(x_b: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        n, t_max = x_b.shape
+        return np.full(n, t_max, dtype=int), x_b.astype(np.float64), x_b.astype(np.float64)
+
+    assert_strict_causality(causal_bool_policy, np.array([[True, False, True], [False, True, False]]))
+
+    def batch_leaky_policy(x_f: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        n, t_max = x_f.shape
+        tau = np.full(n, t_max, dtype=int)
+        # Leaks sample 0's values into all samples via batch mean across axis=0
+        batch_mean = x_f.mean(axis=0, keepdims=True)
+        scores = np.broadcast_to(batch_mean, (n, t_max)).copy()
+        return tau, scores, scores
+
+    with pytest.raises(AssertionError, match="BATCH LEAKAGE"):
+        assert_strict_causality(batch_leaky_policy, x)
+
+    # String MCQ predictions must not crash np.allclose (AUDIT2 / CORR-6)
+    def causal_str_pred_policy(x_f: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        n, t_max = x_f.shape
+        tau = np.full(n, t_max, dtype=int)
+        preds = np.where(x_f >= 0.0, "A", "B")
+        return tau, x_f, preds
+
+    assert_strict_causality(causal_str_pred_policy, x)
+
 
 def test_provenance_catches_gt_bbox_mil_mislabeled_zero_bbox() -> None:
     mil_probe = ProvenanceRecord(
@@ -123,6 +151,11 @@ def test_cal_set_and_metadata_guards() -> None:
     assert_no_forbidden_metadata({"image_path": "x.jpg", "question": "What color is the sign?"})
     with pytest.raises(AssertionError, match="GT METADATA LEAKAGE"):
         assert_no_forbidden_metadata({"image_path": "x.jpg", "question": "q", "target_objects": ["sign"]})
+    # Recursive nested dict/list leak + expanded keys (P1-6)
+    with pytest.raises(AssertionError, match="meta\\.nested\\[0\\]\\.answer"):
+        assert_no_forbidden_metadata({"image_path": "x.jpg", "meta": {"nested": [{"answer": "A"}]}})
+    with pytest.raises(AssertionError, match="queried_object"):
+        assert_no_forbidden_metadata({"image_path": "x.jpg", "queried_object": "glove"})
 
 
 def test_pinball_guard_passes_proper_and_catches_retracted_inverted_dtaci() -> None:
@@ -193,4 +226,81 @@ def test_complete_benchmark_report_guard() -> None:
                     "joules_per_image": 1.0,
                 },
             }
+        )
+
+    # Gate 4 shared-GPU quiescence & Tier-1 analytical guards (ADR-0005)
+    with pytest.raises(AssertionError, match="HARDWARE CONTAMINATION VIOLATION"):
+        assert_complete_benchmark_report(
+            {
+                **valid,
+                "hardware_profile_b1_e2e": {
+                    **valid["hardware_profile_b1_e2e"],
+                    "u1_certification": U1Certification.CONTENTION_DETECTED.value,
+                },
+            }
+        )
+
+    quiescent_valid = {
+        **valid,
+        "hardware_profile_b1_e2e": {
+            **valid["hardware_profile_b1_e2e"],
+            "u1_certification": U1Certification.QUIESCENT_CERTIFIED.value,
+            "external_compute_app_count_max": 0,
+            "external_graphics_app_count_max": 0,
+        },
+    }
+    assert_complete_benchmark_report(quiescent_valid, require_quiescent_u1=True)
+
+    with pytest.raises(AssertionError, match="QUIESCENCE CERTIFICATION VIOLATION"):
+        assert_complete_benchmark_report(valid, require_quiescent_u1=True)
+
+    tier1_valid = {
+        "fixed_T": {"T1": 0.5},
+        "chance_floor": 0.25,
+        "u1_certification": U1Certification.TIER1_FUNCTIONAL_ONLY.value,
+        "analytical_u1_proxies": {
+            "mean_visual_tokens": 4471.8,
+            "mean_forward_passes": 1.0,
+            "process_peak_vram_alloc_mb": 19374.0,
+        },
+    }
+    assert_complete_benchmark_report(tier1_valid, require_b1_e2e=False, require_analytical_u1=True)
+    with pytest.raises(AssertionError, match="ANALYTICAL U1 VIOLATION"):
+        assert_complete_benchmark_report(
+            {"fixed_T": {"T1": 0.5}, "chance_floor": 0.25},
+            require_b1_e2e=False,
+            require_analytical_u1=True,
+        )
+
+    # P1-6: CONTENTION_DETECTED must fail even when require_b1_e2e=False, and pre_slice_util > 2% must fail
+    with pytest.raises(AssertionError, match="HARDWARE CONTAMINATION VIOLATION"):
+        assert_complete_benchmark_report(
+            {
+                **tier1_valid,
+                "hardware_profile_b1_e2e": {"u1_certification": U1Certification.CONTENTION_DETECTED.value},
+            },
+            require_b1_e2e=False,
+            require_analytical_u1=True,
+        )
+    with pytest.raises(AssertionError, match="pre_slice_gpu_util_pct"):
+        assert_complete_benchmark_report(
+            {
+                **quiescent_valid,
+                "hardware_profile_b1_e2e": {
+                    **quiescent_valid["hardware_profile_b1_e2e"],
+                    "pre_slice_gpu_util_pct": 8.5,
+                },
+            },
+            require_quiescent_u1=True,
+        )
+    with pytest.raises(AssertionError, match="unexplained_vram_mb_max"):
+        assert_complete_benchmark_report(
+            {
+                **quiescent_valid,
+                "hardware_profile_b1_e2e": {
+                    **quiescent_valid["hardware_profile_b1_e2e"],
+                    "unexplained_vram_mb_max": 2048.0,
+                },
+            },
+            require_quiescent_u1=True,
         )

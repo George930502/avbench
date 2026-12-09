@@ -1,7 +1,7 @@
 {
   "experiment": "phase1_tranche1b_dyfo_forensic_audit",
   "charter_version": "v4.1",
-  "host": "hmi-pro6000-BrainSphere-P150-F10",
+  "host": "rtx-pro-6000-workstation",
   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
   "hf_home": "$AVBENCH_DATA_ROOT/hf_cache",
   "backbones": {

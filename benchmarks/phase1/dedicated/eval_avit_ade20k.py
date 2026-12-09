@@ -63,7 +63,7 @@ _SCRIPT_DIR = Path(__file__).resolve().parent
 for _cand in (
     _SCRIPT_DIR.parent / "tests",
     _SCRIPT_DIR.parent.parent / "experiments" / "tests",
-    Path.home() / "active-vision-exp" / "tests",
+    _SCRIPT_DIR.parent.parent / "tests",
 ):
     if (_cand / "verify_scientific_invariants.py").exists():
         if str(_cand) not in sys.path:

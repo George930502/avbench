@@ -1,72 +1,56 @@
-# Phase 1 Verified Benchmark Results (`results/`)
+# Verified Benchmark Artifacts (`results/`)
 
-This directory holds all **14 sanitized, independently verified JSON artifacts** produced during Phase 1 of the `avbench` cross-4-paradigm active-vision forensic benchmark. Every numerical metric cited in the repository `README.md` and the four Traditional Chinese forensic reports (`reports/00..03_*.md`) traces verbatim to these files.
-
----
-
-## Quick Leaderboard Inspection
-
-Print the verbatim Phase 1 cross-paradigm leaderboard directly from these JSON files using the `avbench` CLI:
-
-```bash
-avbench leaderboard
-# or via Makefile:
-make leaderboard
-```
+This directory is the **sole numeric Source of Truth (SSOT)** for `avbench`. Every JSON artifact here is sanitized (zero personal paths, zero `NaN`/`Inf`, `<= 1.0 MiB`) and verified by `avbench check` and `scripts/check_repo_hygiene.py`.
 
 ---
 
-## Hygiene & Integrity Guarantees
+## Manifests (`results/manifests/`)
 
-All 14 JSON files in `results/` are enforced by `scripts/check_repo_hygiene.py` and `pytest`:
-
-- **Size Hygiene**: Every tracked JSON file is **`<= 1 MB`** (largest artifact is `manifests/vlm_benchmark_manifest.json` at `619 KB`; no raw image blobs, checkpoints, or `.pt` tensors are tracked).
-- **Zero `None` / `NaN` / `Inf`**: All metric payloads pass `assert_no_null_or_nonfinite` from [`src/avbench/core/invariants.py`](../src/avbench/core/invariants.py).
-- **Zero Personal Paths**: All dataset references use portable relative or `$AVBENCH_DATA_ROOT` paths (zero host-specific home-directory paths).
-- **Zero Inference Leakage**: The canonical VLM manifest (`manifests/vlm_benchmark_manifest.json`) physically separates inference inputs (`{id, image_path, question, options, category}`) from `gt_audit_only` (`target_objects`, `bboxes`, `answer`), enforced by `assert_no_forbidden_metadata`.
+| Artifact | Builder Script | Description |
+| :--- | :--- | :--- |
+| [`vlm_phase1_frozen.json`](manifests/vlm_phase1_frozen.json) | [`build_phase1_vlm_manifest.py`](../benchmarks/phase1/build_phase1_vlm_manifest.py) | Frozen Phase 1 zero-leakage VLM manifest (1,091 queries across 385 unique images: `vstar_bench`, `hrbench_4k`, `pope`, `vstar_absent_stress`). |
+| [`vlm_balanced_canonical.json`](manifests/vlm_balanced_canonical.json) | [`build_balanced_vlm_manifest.py`](../benchmarks/phase2/build_balanced_vlm_manifest.py) | Canonical balanced VLM manifest (`V*Bench` 191 with `rp_sub_type`, deduplicated 50/50/50/50 `HR-Bench 4K` 200 balanced within OCR/non-OCR, 300/300 unique-image `POPE`, GDINO-verified `V* Absent Stress` 200). |
 
 ---
 
-## Canonical VLM Benchmark Manifest (`manifests/`)
+## Phase 1: Dedicated Active Vision & Passive Crossover (`results/dedicated/`)
 
-| File | Size | Description |
-| :--- | :---: | :--- |
-| [`manifests/vlm_benchmark_manifest.json`](./manifests/vlm_benchmark_manifest.json) | `619 KB` | Deterministic, zero-leakage **1,091-image** VLM evaluation manifest (`seed=20261205`, `sha256=e5735e1cf4e419d4`) shared verbatim across all Paradigm 2, 3, and 4 VLM audits: `vstar_bench` (`191`), `hrbench_4k` (`400`), `pope` (`300`), and `vstar_absent_stress` (`200`). |
+| Artifact | Runner Script | Description |
+| :--- | :--- | :--- |
+| [`dinov2_passive_crossover.json`](dedicated/dinov2_passive_crossover.json) | [`eval_dinov2_passive_crossover.py`](../benchmarks/phase1/dedicated/eval_dinov2_passive_crossover.py) | Passive `DINOv2-B/14` resolution scaling (`112`–`4088 px`), ADE20K linear probe (`47.76%` at `518px`), and `112->518` re-tokenization control. |
+| [`avit_ade20k.json`](dedicated/avit_ade20k.json) | [`eval_avit_ade20k.py`](../benchmarks/phase1/dedicated/eval_avit_ade20k.py) | `aViT` (`Small-ML/aViT`) ADE20K `U1`–`U5` audit (`T16 = 42.90%`, RMSNorm repeat-crop angular drift, counterfactual faithfulness). |
+| [`gfnet_adaptivenn.json`](dedicated/gfnet_adaptivenn.json) | [`eval_gfnet_adaptivenn.py`](../benchmarks/phase1/dedicated/eval_gfnet_adaptivenn.py) | `GFNet` (`ResNet50-96`) & `AdaptiveNN` (`DeiT-S-112`) vs. passive `ResNet-50`/`DeiT-S` on ImageNet-V2 & session-disjoint STSD. |
+| [`canvit_ade20k_baseline.json`](dedicated/canvit_ade20k_baseline.json) | [`eval_canvit_ade20k_baseline.py`](../benchmarks/phase1/dedicated/eval_canvit_ade20k_baseline.py) | `CanViT-B` (`s512_c32` / `s512_c64`) ADE20K `C2F` / `EG-C2F` trajectories and hardware profiling. |
+| [`canvit_repeat_crop_anatomy.json`](dedicated/canvit_repeat_crop_anatomy.json) | [`eval_canvit_repeat_crop_anatomy.py`](../benchmarks/phase1/dedicated/eval_canvit_repeat_crop_anatomy.py) | `CanViT-B` `k=1..16` repeat-crop degradation anatomy (legacy `null` allowlisted for N/A fields). |
+| [`canvit_write_leakage_anatomy.json`](dedicated/canvit_write_leakage_anatomy.json) | [`eval_canvit_write_leakage_anatomy.py`](../benchmarks/phase1/dedicated/eval_canvit_write_leakage_anatomy.py) | `CanViT-B` internal `Write-0/1/2` outside-ROI energy leakage & zero-revisit Where ceiling (legacy `null` allowlisted). |
+| [`stsd_sequence_splits.json`](dedicated/stsd_sequence_splits.json) | — (frozen historical audit) | Session-disjoint STSD split verification and pitch-shift audit (`Set1_train`/`Set1_cal`/`Set2`). |
 
 ---
 
-## Verified Result JSON Index (13 Audit Artifacts)
+## Phase 1: Passive VLM Controls & Training-Free Active VLM (`results/vlm_training_free/`)
 
-### Paradigm 1: Dedicated Active Vision & Passive Crossover (`dedicated/`)
+| Artifact | Runner Script | Description |
+| :--- | :--- | :--- |
+| [`passive_vlm_controls.json`](vlm_training_free/passive_vlm_controls.json) | [`eval_passive_vlm_controls.py`](../benchmarks/phase1/vlm_training_free/eval_passive_vlm_controls.py) | Native high-res passive, `448px` low-res, blind text-only, and matched-token oracle re-tokenization controls (`Qwen2.5-VL-7B` & `LLaVA-OV-7B`). |
+| [`vicrop_zoomeye.json`](vlm_training_free/vicrop_zoomeye.json) | [`eval_vicrop_zoomeye.py`](../benchmarks/phase1/vlm_training_free/eval_vicrop_zoomeye.py) | `ViCrop` (`rel_att`) and `ZoomEye` full `U1`–`U6` zero-retuning cross-backbone audit (`Qwen2.5-VL-7B` & `LLaVA-OV-7B`). |
+| [`dyfo.json`](vlm_training_free/dyfo.json) | [`eval_dyfo.py`](../benchmarks/phase1/vlm_training_free/eval_dyfo.py) | `DyFo` (MCTS + frozen `grounding-dino-base`) full `U1`–`U6` audit + uncapped 4K/AnyRes probes. |
 
-Detailed analysis in [`reports/01_dedicated_active_vision_audit.md`](../reports/01_dedicated_active_vision_audit.md).
+---
 
-| File | Size | Models & Benchmarks Covered |
-| :--- | :---: | :--- |
-| [`dedicated/dinov2_passive_crossover.json`](./dedicated/dinov2_passive_crossover.json) | `23 KB` | Passive `DINOv2-B/14` scaling (`112 px` → `4088 px`, `B=1` & `B=32`, 50 Hz NVML), ADE20K linear probe parity (`47.76%`), and `112→518` re-tokenization control (`86.24%` re-tok). |
-| [`dedicated/avit.json`](./dedicated/avit.json) | `27 KB` | `aViT` (`Small-ML/aViT`, `512 px`) ADE20K `U1`–`U5` audit, including per-cell RMSNorm repeat-crop angular drift (`21.35°` / `14.71°`) and counterfactual masking. |
-| [`dedicated/gfnet_adaptivenn.json`](./dedicated/gfnet_adaptivenn.json) | `68 KB` | `GFNet` (`ResNet50-96`) & `AdaptiveNN` (`DeiT-S-112`) vs. passive `ResNet-50`/`DeiT-S` on ImageNet-V2 (`1,000` imgs) & session-disjoint STSD (`U1`–`U5`). |
-| [`dedicated/canvit_ade20k_baseline.json`](./dedicated/canvit_ade20k_baseline.json) | `29 KB` | `CanViT-B` (`s512_c32` / `s512_c64`) ADE20K baseline (`C2F` / `EG-C2F` `T1`–`T21`) and Blackwell NVML energy profiling. |
-| [`dedicated/canvit_repeat_crop_anatomy.json`](./dedicated/canvit_repeat_crop_anatomy.json) | `125 KB` | `CanViT-B` `k=1..16` repeat-crop degradation anatomy and VPE ablation. |
-| [`dedicated/canvit_write_leakage_anatomy.json`](./dedicated/canvit_write_leakage_anatomy.json) | `305 KB` | `CanViT-B` internal `Write-0/1/2` Out-ROI leakage (`83.2%–95.3%`), internal damping, and strict `0.0%` revisit Where ceiling. |
-| [`dedicated/stsd_sequence_audit.json`](./dedicated/stsd_sequence_audit.json) | `6.5 KB` | Pure-CPU preflight & STSD session-disjoint split verification (`Set1_train 243`, `Set1_cal 61`, `Set2 178` sequences; `0` overlap). |
+## Phase 1: Trained / RL / Distilled Active VLM (`results/vlm_trained/`)
 
-### Paradigm 2 & 3: Passive VLM Controls & Training-Free Active Search (`vlm_training_free/`)
+| Artifact | Runner Script | Description |
+| :--- | :--- | :--- |
+| [`deepeyes_7b.json`](vlm_trained/deepeyes_7b.json) | [`eval_deepeyes_7b.py`](../benchmarks/phase1/vlm_trained/eval_deepeyes_7b.py) | `DeepEyes-7B` (RL multi-turn zoom) full `U1`–`U6` audit on `vlm_phase1_frozen.json`. |
+| [`zwz_7b.json`](vlm_trained/zwz_7b.json) | [`eval_zwz_7b.py`](../benchmarks/phase1/vlm_trained/eval_zwz_7b.py) | `ZwZ-7B` (single-pass region-to-full RL distillation; both `no-CoT` and official `CoT`) full `U1`–`U6` audit. |
+| [`vstar_seal.json`](vlm_trained/vstar_seal.json) | [`eval_vstar_seal.py`](../benchmarks/phase1/vlm_trained/eval_vstar_seal.py) | `V*/SEAL` (`seal_vqa_7b` + `seal_vsm_7b`, `GT_BBOX` + `IMAGE_LABEL`) full `U1`–`U6` audit. |
 
-Detailed analysis in [`reports/02_vlm_training_free_audit.md`](../reports/02_vlm_training_free_audit.md). All files include both `Qwen2.5-VL-7B` (Wave 1) and `LLaVA-OneVision-7B` (Wave 2) under zero per-backbone hyperparameter retuning (`U6`).
+---
 
-| File | Size | Models & Benchmarks Covered |
-| :--- | :---: | :--- |
-| [`vlm_training_free/passive_controls.json`](./vlm_training_free/passive_controls.json) | `61 KB` | Native high-res passive, `448 px` low-res, blind text-only, and matched-token oracle re-tokenization controls across all `1,091` images (`Qwen2.5-VL-7B` & `LLaVA-OV-7B`). |
-| [`vlm_training_free/vicrop_zoomeye.json`](./vlm_training_free/vicrop_zoomeye.json) | `65 KB` | `ViCrop` (`rel_att`, ICLR'25) and `ZoomEye` (EMNLP'25) full `U1`–`U6` audit across both backbones, plus `ZoomEye` uncapped AnyRes probe. |
-| [`vlm_training_free/dyfo.json`](./vlm_training_free/dyfo.json) | `34 KB` | `DyFo` (CVPR'25, MCTS + `grounding-dino-base`) full `U1`–`U6` audit across both backbones, plus uncapped 4K and AnyRes probes. |
+## Phase 2: Causal Disentanglement, Closure & Parity (`results/phase2/`)
 
-### Paradigm 4: RL, Distilled & Trained Active VLMs (`vlm_trained/`)
-
-Detailed analysis in [`reports/03_vlm_rl_and_trained_audit.md`](../reports/03_vlm_rl_and_trained_audit.md). All files cover the identical `1,091`-image manifest.
-
-| File | Size | Models & Benchmarks Covered |
-| :--- | :---: | :--- |
-| [`vlm_trained/deepeyes_7b.json`](./vlm_trained/deepeyes_7b.json) | `22 KB` | `DeepEyes-7B` (ICLR'26 RL multi-turn zoom on `Qwen2.5-VL-7B`) full `U1`–`U6` audit (`100%` forced zoom rate, `IoU≥0.1 76.44%`, counterfactual `+55.0 pp`). |
-| [`vlm_trained/zwz_7b.json`](./vlm_trained/zwz_7b.json) | `54 KB` | `ZwZ-7B` (single-pass region-to-full RL distillation on `Qwen2.5-VL-7B`; both `no-CoT` and official `CoT`) full `U1`–`U6` audit + exact McNemar test (`p=0.6358`). |
-| [`vlm_trained/vstar_seal.json`](./vlm_trained/vstar_seal.json) | `18 KB` | `V*/SEAL` (CVPR'24 2×7B `VQA_LLM` + `VSM` + OWL-ViT + SAM, `{GT_BBOX, IMAGE_LABEL}`) full `U1`–`U6` audit (`IoU≥0.5 57.07%`, `POPE` `15.5×` absent search waste). |
+| Artifact | Runner Script | U1 Certification | Description |
+| :--- | :--- | :---: | :--- |
+| [`causal_disentanglement.json`](phase2/causal_disentanglement.json) | [`eval_causal_disentanglement.py`](../benchmarks/phase2/eval_causal_disentanglement.py) | `QUIESCENT_CERTIFIED` | 3-backbone zero-training causal probes (`P1a`–`P3b`) on `vlm_phase1_frozen.json`. |
+| [`causal_closure.json`](phase2/causal_closure.json) | [`eval_causal_closure.py`](../benchmarks/phase2/eval_causal_closure.py) | `QUIESCENT_CERTIFIED` | First-principles causal closure (`E1`–`E5`: 4K/8K batched-window SDPA, entity-decomposed localization, Locator×Carrier 2×2, cluttered-null conformal calibration, 6-cell `Qwen↔ZwZ` weight swap). |
+| [`phase1_parity_verification.json`](phase2/phase1_parity_verification.json) | [`eval_phase1_parity.py`](../benchmarks/phase2/eval_phase1_parity.py) | `TIER1_FUNCTIONAL_ONLY` | Functional parity audit (`aViT` aligned `CanViTParityProbe` `44.27%`, `DeepEyes-7B` true 448px re-localization & `no-CoT` calibration, `V*/SEAL` `expand2square` paired check). |

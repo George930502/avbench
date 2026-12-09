@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Callable
+from importlib.metadata import entry_points
 from typing import TypeVar
 
 from PIL import Image
@@ -62,3 +63,19 @@ def get_adapter(name: str) -> type[ActiveVisionAdapter]:
 def list_adapters() -> list[str]:
     """Return sorted names of all registered adapters."""
     return sorted(ADAPTER_REGISTRY.keys())
+
+
+def discover_entry_point_adapters(group: str = "avbench.adapters") -> list[str]:
+    """Load external adapter plugins registered via ``pyproject.toml`` entry points.
+
+    Each entry point should resolve to an ``ActiveVisionAdapter`` subclass (or a
+    module that registers adapters via ``@register_adapter`` on import). Returns the
+    names of newly registered adapters.
+    """
+    before = set(ADAPTER_REGISTRY.keys())
+    for ep in entry_points(group=group):
+        loaded = ep.load()
+        if isinstance(loaded, type) and issubclass(loaded, ActiveVisionAdapter):
+            if ep.name not in ADAPTER_REGISTRY:
+                ADAPTER_REGISTRY[ep.name] = loaded
+    return sorted(set(ADAPTER_REGISTRY.keys()) - before)
